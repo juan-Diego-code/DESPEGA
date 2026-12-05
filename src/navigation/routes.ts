@@ -1,6 +1,6 @@
 import type { IconName } from '../components/Icon';
 
-export type RouteId = 'home' | 'diagnosis' | 'practice' | 'simulations' | 'progress' | 'goal' | 'profile';
+export type RouteId = 'home' | 'diagnosis' | 'learn' | 'simulations' | 'progress' | 'goal' | 'profile';
 
 type RouteBase = {
   id: RouteId;
@@ -11,13 +11,22 @@ type RouteBase = {
 
 type MainRoute = RouteBase & { id: 'home'; kind: 'dashboard' };
 export type ProvisionalRoute = RouteBase & {
-  id: Exclude<RouteId, 'home'>;
+  id: Exclude<RouteId, 'home' | 'learn'>;
   kind: 'provisional';
   description: string;
   includes: string[];
 };
 
-export type AppRoute = MainRoute | ProvisionalRoute;
+export type LearningPage = 'areas' | 'competencies' | 'classes' | 'lesson' | 'activity' | 'results';
+export type LearningRoute = RouteBase & {
+  id: 'learn';
+  kind: 'learning';
+  page: LearningPage;
+  classId?: string;
+  attemptId?: string;
+};
+
+export type AppRoute = MainRoute | ProvisionalRoute | LearningRoute;
 
 export const appRoutes: AppRoute[] = [
   { id: 'home', path: '/', label: 'Inicio', icon: 'home', kind: 'dashboard' },
@@ -27,9 +36,7 @@ export const appRoutes: AppRoute[] = [
     includes: ['Realización sin crear una cuenta', 'Fortalezas y dificultades generales'],
   },
   {
-    id: 'practice', path: '/practicar', label: 'Practicar', icon: 'practice', kind: 'provisional',
-    description: 'Práctica con preguntas originales organizadas por área y competencia.',
-    includes: ['Selección de área y competencia', 'Explicación pedagógica de las respuestas'],
+    id: 'learn', path: '/aprender', label: 'Aprender', icon: 'book', kind: 'learning', page: 'areas',
   },
   {
     id: 'simulations', path: '/simulacros', label: 'Simulacros', icon: 'simulation', kind: 'provisional',
@@ -53,8 +60,31 @@ export const appRoutes: AppRoute[] = [
   },
 ];
 
-export const mobileRouteIds: RouteId[] = ['home', 'diagnosis', 'practice', 'simulations', 'progress'];
+export const mobileRouteIds: RouteId[] = ['home', 'diagnosis', 'learn', 'simulations', 'progress'];
 
 export function routeFromPath(pathname: string): AppRoute | null {
-  return appRoutes.find(({ path }) => path === pathname) ?? null;
+  const exactRoute = appRoutes.find(({ path }) => path === pathname);
+  if (exactRoute) return exactRoute;
+
+  const routes: Array<{ pattern: RegExp; page: LearningPage; label: string; classGroup: number; attempt?: boolean }> = [
+    { pattern: /^\/aprender\/matematicas$/, page: 'competencies', label: 'Matemáticas', classGroup: 0 },
+    { pattern: /^\/aprender\/matematicas\/interpretacion-y-representacion$/, page: 'classes', label: 'Interpretación y representación', classGroup: 0 },
+    { pattern: /^\/clases\/([a-z0-9-]+)$/, page: 'lesson', label: 'Aprende', classGroup: 1 },
+    { pattern: /^\/clases\/([a-z0-9-]+)\/demuestra$/, page: 'activity', label: 'Demuestra lo aprendido', classGroup: 1 },
+    { pattern: /^\/resultados\/([a-z0-9-]+)$/, page: 'results', label: 'Resultados', classGroup: 1, attempt: true },
+  ];
+  for (const candidate of routes) {
+    const match = pathname.match(candidate.pattern);
+    if (!match) continue;
+    const learningRoute = appRoutes.find((route): route is LearningRoute => route.id === 'learn')!;
+    return {
+      ...learningRoute,
+      path: pathname,
+      label: candidate.label,
+      page: candidate.page,
+      ...(candidate.classGroup === 1 ? { classId: match[1] } : {}),
+      ...(candidate.attempt ? { attemptId: match[1] } : {}),
+    };
+  }
+  return null;
 }

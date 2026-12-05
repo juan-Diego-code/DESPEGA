@@ -6,7 +6,7 @@ test('all main sections resolve to their own route and keep one canonical label'
   const expected = [
     ['home', '/', 'Inicio'],
     ['diagnosis', '/diagnostico', 'Diagnóstico'],
-    ['practice', '/practicar', 'Practicar'],
+    ['learn', '/aprender', 'Aprender'],
     ['simulations', '/simulacros', 'Simulacros'],
     ['progress', '/progreso', 'Progreso'],
     ['goal', '/meta', 'Mi meta'],
@@ -18,13 +18,25 @@ test('all main sections resolve to their own route and keep one canonical label'
 });
 
 test('the mobile quick navigation contains the five matching primary section IDs', () => {
-  assert.deepEqual(mobileRouteIds, ['home', 'diagnosis', 'practice', 'simulations', 'progress']);
+  assert.deepEqual(mobileRouteIds, ['home', 'diagnosis', 'learn', 'simulations', 'progress']);
   assert.deepEqual(
     mobileRouteIds.map((id) => appRoutes.find((route) => route.id === id)?.label),
-    ['Inicio', 'Diagnóstico', 'Practicar', 'Simulacros', 'Progreso'],
+    ['Inicio', 'Diagnóstico', 'Aprender', 'Simulacros', 'Progreso'],
   );
 });
 
 test('unknown paths do not masquerade as a valid section', () => {
   assert.equal(routeFromPath('/ruta-inexistente'), null);
+});
+
+test('learning deep links resolve to the Aprender navigation item', () => {
+  for (const path of [
+    '/aprender/matematicas',
+    '/aprender/matematicas/interpretacion-y-representacion',
+    '/clases/leer-tablas',
+    '/clases/leer-tablas/demuestra',
+    '/resultados/leer-tablas-demo',
+  ]) {
+    assert.equal(routeFromPath(path)?.id, 'learn', path);
+  }
 });

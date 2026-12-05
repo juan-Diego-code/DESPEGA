@@ -16,14 +16,23 @@ erDiagram
   ITEM ||--|{ ITEM_VERSION : versions
   ITEM_VERSION ||--|{ ITEM_OPTION : offers
   ITEM_VERSION ||--o| ITEM_KEY : protects
-  LESSON ||--o{ LESSON_EVIDENCE : addresses
+  COMPETENCY ||--o{ LESSON : teaches
+  LESSON ||--|{ LESSON_VERSION : versions
+  LESSON_VERSION ||--o{ LESSON_EVIDENCE : addresses
   EVIDENCE ||--o{ LESSON_EVIDENCE : links
+  LESSON_VERSION ||--o{ LESSON_PROGRESS : completed_by
+  LESSON_VERSION ||--o{ LESSON_ACTIVITY : assesses
+  LESSON_ACTIVITY ||--o{ LESSON_ACTIVITY_ITEM : contains
+  ITEM_VERSION ||--o{ LESSON_ACTIVITY_ITEM : selected
   SIMULATION_TEMPLATE ||--o{ ATTEMPT : starts
   AUTH_USER ||--o{ ATTEMPT : takes
+  LESSON_ACTIVITY ||--o{ ATTEMPT : evaluated_by
   ATTEMPT ||--o{ ATTEMPT_ITEM : snapshots
   ITEM_VERSION ||--o{ ATTEMPT_ITEM : selected
   ATTEMPT_ITEM ||--o| RESPONSE : answered
   ATTEMPT ||--o| RESULT : scores
+  ATTEMPT ||--o{ RESULT_BREAKDOWN : breaks_down
+  SUBJECT ||--o{ RESULT_BREAKDOWN : measures
   AUTH_USER ||--o{ SCORE_GOAL : sets
   DIAGNOSTIC ||--o{ DIAGNOSTIC_RESULT : summarizes
   SUBJECT ||--o{ DIAGNOSTIC_RESULT : measures
@@ -50,16 +59,20 @@ erDiagram
 | `item_options` | `id uuid PK`, `item_version_id FK`, `option_code char(1)`, `body jsonb/text`, `display_order` | Opciones A–D; unique `(item_version_id, option_code)`. |
 | `item_keys` | `item_version_id PK/FK`, `correct_option_id FK item_options`, `explanation text`, `option_rationales jsonb`, `reviewed_at` | Clave/explicaciones en schema privado o con acceso solo de función. No entregar al cliente antes de contestar. |
 | `item_classifications` | `item_version_id FK`, `evidence_id FK`, `weight numeric`, PK compuesta | Asociación con evidencia; pesos suman 1 si varias evidencias son válidas. Permite análisis por evidencia. |
-| `lessons` | `id uuid PK`, `slug unique`, `title`, `body jsonb`, `status`, `version int`, `reading_minutes smallint`, `created_by`, `published_at` | Lección breve y accesible; contenido autoral. |
-| `lesson_evidences` | `lesson_id FK`, `evidence_id FK`, PK compuesta | Objetivos de aprendizaje y enlace desde resultados. |
-| `simulation_templates` | `id uuid PK`, `slug`, `name`, `kind`, `curriculum_version_id FK`, `duration_seconds int`, `question_count int`, `area_distribution jsonb`, `active` | Blueprints versionados para simulacro por área/completo; guardar fuente/edición oficial. No asumir que el blueprint permanece igual. |
+| `lessons` | `id uuid PK`, `competency_id FK`, `slug unique`, `display_order`, `active` | Identidad estable de una clase dentro de una competencia; no contiene el texto editable de su versión. |
+| `lesson_versions` | `id uuid PK`, `lesson_id FK`, `version_no`, `title`, `sections jsonb`, `reading_minutes nullable`, `status`, `created_by`, `reviewer_id`, `published_at`; unique `(lesson_id, version_no)` | Contenido inmutable publicado con bloques ordenados: introducción, conceptos, reconocimiento de preguntas, método, ejemplo, errores frecuentes y resumen. Material original; recursos visuales con licencia registrada; no HTML arbitrario. |
+| `lesson_evidences` | `lesson_version_id FK`, `evidence_id FK`, PK compuesta | Evidencias abordadas por esa versión del contenido para trazabilidad educativa. |
+| `lesson_progress` | `user_id FK nullable`, `anonymous_session_ref uuid nullable`, `lesson_version_id FK`, `status`, `last_section_order`, `started_at`, `completed_at nullable`, `updated_at`, `expires_at nullable` | Progreso que habilita la actividad de esa versión. Debe tener exactamente un propietario: cuenta o sesión anónima temporal. La sesión no contiene PII y caduca; aprobar su tratamiento/TTL y el efecto de nuevas versiones. |
+| `lesson_activities` | `id uuid PK`, `lesson_version_id FK`, `version int`, `question_count`, `feedback_policy='on_submit'`, `scoring_version`, `status`, `active bool`, `published_at`; unique `(lesson_version_id, version)` | Evaluación propia de una versión concreta de una clase. La cantidad varía por actividad; una clase/version publicada debe tener exactamente una actividad activa publicada. Conservar versiones inmutables y revisión editorial. |
+| `lesson_activity_items` | `activity_id FK`, `item_version_id FK`, `position`, `points numeric`, PK `(activity_id, position)` | Ítems y orden de esa actividad. No revelar clave ni explicación antes de la entrega completa. |
+| `simulation_templates` | `id uuid PK`, `slug`, `name`, `kind` (`area`/`multiple`/`complete`), `curriculum_version_id FK`, `source_title`, `source_url`, `reference_edition`, `suggested_duration_seconds`, `question_count nullable`, `min_question_count nullable`, `max_question_count nullable`, `area_distribution jsonb`, `active` | Plantilla o blueprint versionado. `area`: una de las cinco áreas; `multiple`: 2–5 áreas; ambas permiten 10–100 preguntas elegidas. `complete`: conteo fijo y distribución de la edición oficial verificada; no fijar cifra hasta validarla. Mostrar tiempo sugerido antes de iniciar. |
 | `diagnostics` | `id uuid PK`, `user_id uuid FK`, `status`, `started_at`, `completed_at nullable`, `scoring_version` | Diagnósticos guardados por estudiantes autenticados. El flujo invitado no crea esta fila y conserva el intento/resultados solo temporalmente en el navegador, sin PII. |
 | `diagnostic_results` | `diagnostic_id FK`, `subject_id FK`, `correct_count`, `question_count`, `strength_summary nullable`, `needs_summary nullable`, PK `(diagnostic_id, subject_id)` | Resultado orientativo por cada una de las cinco áreas; siempre incluye denominador y versión de cálculo. |
-| `attempts` | `id uuid PK`, `user_id uuid nullable FK`, `template_id FK nullable`, `mode` (`practice`/`simulation`), `status`, `started_at`, `expires_at nullable`, `submitted_at nullable`, `created_at`, `scoring_version` | Práctica/simulacro. Sin cuenta se permite resolver y ver el resultado de la sesión, sin añadirlo a historial persistente; con cuenta se guarda historial. Invitados no asociados a `auth.users`; definir TTL/purga del intento anónimo. |
+| `attempts` | `id uuid PK`, `user_id uuid nullable FK`, `anonymous_session_ref uuid nullable`, `template_id FK nullable`, `lesson_activity_id FK nullable`, `mode` (`practice`/`lesson_activity`/`simulation`), `selected_subjects jsonb nullable`, `question_count`, `time_limit_seconds nullable`, `status`, `started_at`, `expires_at nullable`, `submitted_at nullable`, `created_at`, `scoring_version` | Snapshot del intento. La actividad referencia la versión de clase evaluada; simulación conserva modo, áreas, cantidad y tiempo asignado según recomendación previa. Checks exigen un único propietario (cuenta o sesión anónima temporal) y referencias coherentes con `mode`. Simulacros autenticados quedan en historial; intentos invitados temporales expiran y no se incorporan a una cuenta automáticamente. Aprobación legal/TTL pendiente. |
 | `attempt_items` | `id uuid PK`, `attempt_id FK`, `item_version_id FK`, `position int`, `group_id uuid nullable`, `points numeric default 1`, `served_at`, unique `(attempt_id, position)` | Snapshot del orden y versión usado en intento; no cambiar tras iniciar. |
 | `responses` | `attempt_item_id PK/FK`, `selected_option_id uuid nullable`, `answered_at`, `is_flagged bool default false` | Respuesta por pregunta; `selected_option_id` debe pertenecer a la versión asociada. |
 | `results` | `attempt_id PK/FK`, `raw_correct int`, `raw_total int`, `accuracy numeric`, `duration_seconds int`, `despega_estimate numeric nullable`, `estimate_scale text nullable`, `estimate_version text nullable`, `calculated_at`, `calculation_version` | Puntaje formativo siempre; estimación propia opcional y solo tras validar metodología. Nunca etiquetar como resultado ICFES ni guardar estimación sin versión/escala. |
-| `result_breakdowns` | `attempt_id FK`, `subject_id FK`, `competency_id FK nullable`, `evidence_id FK nullable`, `correct_count int`, `total_count int`, PK compuesta | Conteos por área/competencia/evidencia para explicación; incluir denominadores pequeños sin etiquetar dominio. |
+| `result_breakdowns` | `attempt_id FK`, `subject_id FK`, `competency_id FK nullable`, `evidence_id FK nullable`, `correct_count int`, `total_count int`, PK compuesta | Conteos por área/competencia/evidencia. Registrar solo dimensiones evaluadas y conservar denominadores; ningún breakdown ausente se rellena con cero. No equivale a nivel oficial por área. |
 | `score_goals` | `id uuid PK`, `user_id FK`, `target_score smallint CHECK (0..500)`, `created_at`, `updated_at`, `active bool` | Meta personal en escala de 500, no es pronóstico. Progreso calculado únicamente a partir de estimación DESPEGA versionada; si no hay modelo validado, mostrar meta y evolución formativa sin porcentaje de “distancia al puntaje”. |
 | `national_benchmarks` | `id uuid PK`, `source_name`, `source_url`, `source_edition`, `reference_year`, `population`, `scale_name`, `overall_value numeric nullable`, `sample_size int nullable`, `license_note`, `retrieved_at`, `status` | Referencia nacional verificable, contextualizada y versionada. No poblar con datos inventados ni comparar escalas/cohortes incompatibles. |
 | `benchmark_areas` | `benchmark_id FK`, `subject_id FK`, `value numeric`, `scale_name`, `sample_size nullable`, PK `(benchmark_id, subject_id)` | Referencia por cada área cuando la fuente la publica con definición comparable. |
@@ -79,19 +92,26 @@ erDiagram
 - `responses(attempt_item_id)` es PK; índice por `selected_option_id` solo si se consulta por opción. `attempt_items(attempt_id, position)` unique.
 - `items(subject_id, status)` y `item_versions(review_status, published_at)` para seleccionar versiones publicadas.
 - `item_classifications(evidence_id, item_version_id)` y `competencies(subject_id, code)` para filtros y desgloses.
-- `lessons(status, published_at)`; `lesson_evidences(evidence_id, lesson_id)`.
+- `lessons(competency_id, active, display_order)`; `lesson_versions(lesson_id, status, version_no desc)`; `lesson_evidences(evidence_id, lesson_version_id)`.
+- `lesson_progress(user_id, status, updated_at desc)` y `lesson_progress(anonymous_session_ref, status, updated_at desc)`; unique por propietario y `lesson_version_id`.
+- `lesson_activities(lesson_version_id, status, version desc)` con único parcial de `(lesson_version_id) WHERE active AND status='published'`, y `lesson_activity_items(activity_id, position)`; comprobar al publicar que el conteo configurado coincide con ítems elegibles.
+- `attempts(user_id, mode, submitted_at desc)` para historial de cuenta, `attempts(anonymous_session_ref, mode, expires_at)` para intentos temporales; `result_breakdowns(attempt_id, subject_id, competency_id)` para agregar solo áreas/competencias realmente presentes.
 - `content_reports(status, created_at)` para cola editorial; `daily_activity(user_id, activity_date desc)`.
 - Crear índices en las columnas referenciadoras de claves foráneas que se consultan o borran en cascada; PostgreSQL no crea automáticamente todos esos índices. En particular, indexar `subject_id`, `competency_id`, `claim_id`, `item_id`, `item_version_id`, `attempt_id`, `template_id`, `lesson_id`, `plan_id`, `achievement_id` y demás FK según consultas observadas.
 - Indexar cada columna usada como filtro por RLS, especialmente `user_id`; confirmar planes con `EXPLAIN` cuando exista uso real. Las políticas deben evaluar identidad de forma eficiente (patrón Supabase habitual: envolver `auth.uid()` en subconsulta escalar) y evitar joins repetidos por fila.
 - Integridad: únicos para slugs/códigos, checks `raw_correct <= raw_total`, estados permitidos y orden positivo; FK con eliminación restringida en currículo e ítems históricos.
+- Restricciones de simulacro: `area` requiere exactamente un área y 10–100 preguntas; `multiple` requiere 2–5 áreas distintas y 10–100; `complete` requiere las cinco áreas, cantidad fija y distribución de la versión oficial seleccionada. Snapshot de configuración en cada intento aunque cambie la plantilla.
+- Un intento `lesson_activity` debe apuntar a actividad publicada de una clase completada por esa cuenta o sesión anónima; validar el desbloqueo en la operación de backend, no solo ocultar el botón en frontend. Su `question_count` debe ser el de la versión asociada.
+- Marcar una competencia como ruta completa solo cuando el control editorial confirme al menos dos clases publicadas y evaluaciones propias válidas; no requiere una restricción agregada costosa en cada lectura.
+- Progreso/intento debe tener exactamente una cuenta o sesión anónima; la sesión se emite/verifica en backend y no la elige el cliente. Definir expiración y nunca fusionar ese historial con una cuenta por defecto.
 - Selecciones de respuesta deben validar pertenencia a la versión en base de datos/función. Evitar que FK aislada permita respuesta de otra versión.
 
 ## Acceso y seguridad de datos
 
 1. Habilitar RLS en todas las tablas expuestas del schema `public`; conceder solo operaciones necesarias.
-2. Estudiantes consultan/actualizan solo su perfil, metas, intentos autenticados, respuestas, reportes privados y resultados propios. Un estudiante no cambia `user_id`, estado final, score ni timestamps del servidor. Intentos sin cuenta usan operación segura limitada y caducan; nunca son visibles como historial.
+2. Estudiantes consultan/actualizan solo su perfil, metas, progreso de clases, intentos autenticados, respuestas, reportes privados y resultados propios. Un estudiante no cambia `user_id`, estado final, score ni timestamps del servidor. Intentos sin cuenta usan sesión anónima temporal validada por operación segura; no son historial de usuario y caducan.
 3. Visitantes solo leen datos públicos publicados a través de vista/endpoint que no incluya claves; evitar grant de lectura amplia a tablas internas.
-4. `item_keys`, `audit_log`, roles y registros de consentimiento no se exponen directamente al cliente. `item_keys` se consulta únicamente desde una función/RPC segura: antes de respuesta entrega prompt/opciones sin clave; al registrar una selección entrega solo su corrección y explicación. `service_role` nunca aparece en frontend. Operaciones privilegiadas requieren autorización estricta.
+4. `item_keys`, `audit_log`, roles y registros de consentimiento no se exponen directamente al cliente. Una función/RPC segura entrega prompt/opciones sin clave y revela corrección solo cuando lo permita el tipo de intento: tras cada respuesta únicamente en práctica libre configurada así; nunca antes de la entrega completa en actividad de clase o simulacro. `service_role` nunca aparece en frontend. Operaciones privilegiadas requieren autorización estricta.
 5. Revisar que vistas no omitan RLS (Postgres 15 `security_invoker` cuando aplique); evitar funciones SECURITY DEFINER salvo diseño revisado y grants explícitos.
 6. Políticas de UPDATE deben restringir tanto fila de origen como nuevo valor. Pruebas positivas y negativas entre usuarios/roles son requisito de implementación.
 7. Reglas de borrado: preservar consistencia de resultados agregados solo si son anónimos y legalmente permitidos; solicitudes de eliminación deben definir la cascada/anonimización.

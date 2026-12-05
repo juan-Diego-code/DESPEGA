@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
+import { LearningFlow } from './components/LearningFlow';
 import { AppLink } from './components/AppLink';
 import { Icon } from './components/Icon';
 import { ProvisionalPage } from './components/ProvisionalPage';
@@ -95,6 +96,7 @@ export default function App() {
         </header>
 
         {route?.kind === 'dashboard' && <Dashboard studentName="Estudiante" />}
+        {route?.kind === 'learning' && <LearningFlow route={route} onNavigate={navigate} />}
         {route?.kind === 'provisional' && <ProvisionalPage route={route} onNavigate={navigate} />}
         {!route && (
           <main className="dashboard-content provisional-page" id="main-content">

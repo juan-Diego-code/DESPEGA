@@ -25,9 +25,9 @@ El diagrama describe la propuesta, no una configuración creada. Para el MVP: Cl
 
 ### Cliente web
 
-- React + TypeScript + Vite; UI por módulos: Inicio, diagnóstico, práctica, simulacro, seguimiento/meta, perfil y administración.
+- React + TypeScript + Vite; navegación lateral con tres secciones funcionales: **Aprender**, **Mi progreso** y **Simulacros**. Inicio y Perfil son accesos auxiliares; Diagnóstico se inicia desde Inicio y administración queda fuera de la navegación estudiantil.
 - Cliente público solo usa clave publicable de Supabase. Nunca incluir `service_role`/secret key en código cliente o variables públicas.
-- Claves y explicaciones por opción permanecen en tablas/esquemas no expuestos. La función entrega cada pregunta sin clave; solo después de registrar la respuesta devuelve corrección y explicación de ese ítem.
+- Claves y explicaciones por opción permanecen en tablas/esquemas no expuestos. La función entrega preguntas sin clave; las actividades “Demuestra lo aprendido” y los simulacros revelan feedback solo después de entregar la sesión completa.
 - Guardado autosuficiente local de selección mientras navega, con indicador visible de sincronización; al reconectar, subir solo respuestas de usuario autenticado con verificación de propiedad.
 
 ### Backend/datos
@@ -35,7 +35,7 @@ El diagrama describe la propuesta, no una configuración creada. Para el MVP: Cl
 - PostgreSQL es fuente de verdad para currículo, versiones de ítems, intentos, respuestas, metas y progreso.
 - Auth gestiona identidad/sesión; `profiles` mantiene solo preferencias y datos educativos indispensables. El diagnóstico invitado es temporal en el navegador y no recoge PII; guardar historial/metas requiere cuenta.
 - RLS activa en cada tabla expuesta. Las políticas deben expresar propietario, rol y estado de publicación; “usuario autenticado” por sí solo no concede acceso a todas las filas.
-- Función SQL/RPC confiable crea intento, selecciona preguntas elegibles, guarda versión/orden y tiempo, valida respuestas y calcula resultados. Nunca aceptar score o clave del navegador como dato confiable; la clave no se entrega antes de responder cada ítem.
+- Función SQL/RPC confiable crea intento, selecciona preguntas elegibles, guarda versión/orden y tiempo, valida respuestas y calcula resultados. Nunca aceptar score o clave del navegador como dato confiable; el servidor revela la clave solo según política del intento y únicamente tras la respuesta requerida o el submit completo.
 - Edge Functions solo para operaciones que no se expresen de forma sencilla en Postgres o para integrar correo/servicios externos. Cualquier secreto vive en variables del backend.
 
 ### Identidad y permisos
@@ -54,13 +54,57 @@ Roles mínimos: visitante, estudiante autenticado, editor, revisor y administrad
 
 ### Seguridad de contenidos
 
-- El contenido puede ser de lectura pública, pero clave/explicaciones después de responder se protegen para impedir respuesta de API que revela toda la clave.
+- El contenido puede ser de lectura pública, pero clave/explicaciones se entregan solo cuando la política de feedback del intento lo permite. Actividad de clase y simulacro no exponen ninguna corrección antes del submit final.
 - RLS para ownership de intentos/respuestas; prueba explícita de accesos permitidos y denegados entre cuentas.
 - Separar datos de cuenta, datos de aprendizaje y respuestas de calificación; no permitir cambios de `user_id`, owner, resultado o rol desde la app.
 - Un rol editorial solo publica ítems que tienen estado, versión, revisor, licencia/fuentes y vínculo curricular.
 - Auditar cambios editoriales, permisos administrativos, eliminación de datos y acciones de soporte.
 
-## Flujo de práctica y simulacro
+### Navegación y rutas funcionales propuestas
+
+Orden del menú lateral: **Aprender**, **Mi progreso**, **Simulacros**; Inicio y Perfil permanecen como accesos auxiliares. No hay entradas separadas para Aprende, Demuestra lo aprendido, Meta, Estadísticas, Historial, diagnóstico ni práctica libre. Diagnóstico se inicia desde Inicio. Rutas: `/` (Inicio), `/aprender`, `/aprender/:area`, `/aprender/:area/:competencia`, `/clases/:clase` (experiencia Aprende), `/clases/:clase/demuestra` (actividad asociada), `/progreso` (incluye meta, estadísticas e historial), `/simulacros`, `/simulacros/:intento`, `/resultados/:intento` y `/perfil`. Si se conserva `/meta` como acceso antiguo, debe llevar al bloque Meta dentro de `/progreso`, no formar una pantalla/sección lateral independiente. Los slugs identifican navegación, no autorizan el intento; la actividad requiere clase completada. No se decide añadir librería de enrutamiento ni se autoriza implementación en esta fase.
+
+El diagnóstico conserva su ruta directa `/diagnostico`, accesible desde Inicio, pero no es una entrada lateral. Los accesos heredados `/practicar` y `/meta` deben redirigir a Aprende y al bloque Meta de Mi progreso, respectivamente; no se muestran como apartados.
+
+## Experiencias educativas y reglas funcionales
+
+El apartado lateral **Aprender** contiene la jerarquía **área → competencia → clases**. Cada clase ofrece dos experiencias vinculadas: **Aprende**, con contenido autónomo, y **Demuestra lo aprendido**, su evaluación propia. “Aprende” incluye introducción, conceptos, reconocimiento de preguntas, método de resolución, ejemplo explicado, errores frecuentes y resumen; los bloques se almacenan ordenados y se vinculan a versión curricular.
+
+```mermaid
+flowchart TD
+  A[Área] --> C[Competencia]
+  C --> L[Clase independiente]
+  L --> A[Aprende: contenido ordenado]
+  L --> D[Demuestra lo aprendido: bloqueada]
+  A -->|Completa clase| D2[Demuestra lo aprendido: desbloqueada]
+  D2 -->|Entrega toda la actividad| R[Resultado y retroalimentación]
+  O[Decisión opcional del estudiante] --> M{Modalidad de simulacro}
+  M -->|Una área| T[10–100 preguntas elegidas]
+  M -->|2–5 áreas| T
+  M -->|Completo| F[Cantidad fija según blueprint oficial versionado]
+  T --> X[Intento y resultado del simulacro]
+  F --> X
+  R --> P[Progreso e historial]
+  X --> P
+```
+
+- Cada clase publicada tiene su propia actividad evaluativa versionada. No compartir una sola evaluación general entre todas las clases de una competencia. La cantidad de ítems se define por actividad y puede variar.
+- Cada competencia incluye varias clases; marcarla como ruta completa solo cuando tenga al menos dos clases publicadas con sus respectivas actividades. Si se publica parcialmente durante la carga editorial, indicarlo como contenido en desarrollo.
+- Desbloqueo: propuesta inicial, completar todas las secciones obligatorias y confirmar “Terminar clase”. No exigir una nota mínima para abrir la actividad; contenido completado y dominio demostrado son estados distintos. El criterio exacto para completar una clase queda por aprobar.
+- En una actividad de clase, guardar respuestas y navegación durante el intento, pero no devolver claves, aciertos ni explicaciones hasta entregar toda la actividad. Al finalizar, mostrar correctas/incorrectas, explicación, resultado con numerador/denominador y aspectos por mejorar.
+- “Simulacros” es voluntario e independiente de completar clases: una área, combinación de 2 a 5 áreas o completo (las cinco). Para área y múltiple: elección de 10–100 preguntas y tiempo sugerido visible antes del inicio. Para completo: cantidad fija y distribución del blueprint oficial vigente versionado, superior a 100 solo si lo establece esa edición. No anunciar cifras como oficiales sin fuente/edición comprobadas.
+- Todo simulacro enviado debe producir un intento y resultado guardado. Los autenticados los conservan en su historial. Propuesta para visitantes: guardar temporalmente el intento y resultado bajo un identificador aleatorio de sesión, sin PII, sin añadirlo a un historial de cuenta y con expiración; no transferirlo automáticamente al registrarse. Aprobar legalmente el identificador/retención antes de implementarlo; si no se aprueba, no afirmar que el resultado quedó guardado.
+- Intentos guardan snapshots de clase/actividad o blueprint, versión curricular, ítems, orden, tiempo y cálculo. Cambios editoriales futuros no alteran resultados anteriores.
+
+### Reglas de progreso y comparabilidad
+
+- La meta personal (0–500) es un objetivo, no una predicción. El promedio estimado del estudiante solo aparece si una conversión a escala 0–500 está validada, versionada y es aplicable a la muestra; no convertir porcentajes de acierto en puntaje Saber 11.
+- El promedio nacional total y por área solo aparece con fuente oficial, año, población, definición, escala y condiciones de uso verificables. Esa referencia nacional no es el puntaje oficial individual del estudiante.
+- **Mi progreso** concentra meta personal, promedio estimado del estudiante, promedio nacional, desempeño por área, evolución e historial. Las métricas formativas se presentan como aciertos/respuestas válidas con numerador, denominador, área, competencia y tipo de actividad. No promediar actividades de clase y simulacros con distinto tamaño, contenido o escala como si fueran equivalentes.
+- Simulacro por área actualiza solo el área evaluada; el múltiple actualiza las áreas presentes, sin completar las ausentes. El total del múltiple solo se compara con intentos de igual selección, pesos, blueprint y método de calificación aprobados. El completo actualiza su serie de simulacros completos. No mezclar estas series.
+- La evolución incluye fechas reales de intentos enviados, tipo de resultado y escala; no interpolar ni mostrar ceros cuando no hay intentos. En vacío, explicar cómo iniciar y mantener referencias nacional/estimada como no disponibles cuando no haya fuente o muestra válida.
+
+## Flujo de actividad de clase y simulacro
 
 ```mermaid
 sequenceDiagram
@@ -68,7 +112,7 @@ sequenceDiagram
   participant W as Web
   participant F as Función segura
   participant DB as PostgreSQL
-  S->>W: Inicia práctica / simulacro
+  S->>W: Inicia Demuestra lo aprendido / simulacro
   W->>F: Solicita área, formato y filtros
   F->>DB: Valida elegibilidad y selecciona versiones publicadas
   DB-->>F: Ítems sin clave + IDs/versiones
@@ -78,10 +122,11 @@ sequenceDiagram
   S->>W: Selecciona opción y navega
   W->>F: Guarda respuesta (con debounce y al cambiar página)
   F->>DB: Valida owner, estado y tiempo; upsert de respuesta
-  S->>W: Entrega intento
-  W->>F: Submit idempotente
+  Note over S,W: Ambas experiencias retienen la retroalimentación hasta la entrega completa.
+  S->>W: Entrega actividad de clase o simulacro
+  W->>F: Submit idempotente de la sesión
   F->>DB: Calcula score con clave protegida; congela intento
-  F-->>W: Resultado, explicación por opción y conteo por competencia
+  F-->>W: Resultado, explicaciones y conteos compatibles
 ```
 
 ### Estados/fiabilidad del intento
@@ -96,7 +141,7 @@ sequenceDiagram
 
 ### Calificación y seguimiento
 
-La primera versión usa aciertos/total por práctica, desgloses por área/competencia/evidencia y tiempos si se miden transparentemente. Distinguir: puntaje formativo de práctica, estimación DESPEGA y resultado oficial ICFES. La meta sobre 500 es un objetivo personal, no una predicción. No llamar “estimación” a un puntaje hasta definir una metodología versionada y validada; siempre mostrar denominador, fuente y cautela. No importar ni representar como oficial un resultado que DESPEGA haya calculado. Recomendaciones iniciales se basan en reglas explicables y muestras suficientes.
+Guardar aciertos/total y desgloses aplicables por área, competencia y evidencia; tiempos solo si se miden de forma transparente. Distinguir puntaje formativo, estimación DESPEGA validada, promedio nacional oficial y eventual puntaje oficial individual (que no se infiere del simulacro). La meta no es predicción. No calcular estimación hasta aprobar metodología versionada; siempre mostrar denominador, fuente y cautela. Series separadas por tipo y comparables solo bajo la misma regla; recomendaciones explicables y muestra suficiente.
 
 ## Panel administrativo
 

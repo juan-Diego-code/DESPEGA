@@ -7,10 +7,10 @@ Hoja de ruta recomendada, dependiente de aprobación de las decisiones abiertas 
 | 1. Investigación | Revisión de Skora pública, ICFES, licencias, tecnologías y alternativas; fuentes citadas. | Hecha en este paquete; revisar fuentes vigentes antes de cada decisión de construcción. |
 | 2. Requisitos | Personas, casos de uso, gratuito esencial, límites de MVP, accesibilidad, privacidad/consentimiento, métrica de éxito y no objetivos. | Aprobación de alcance, edades/consentimiento y política de gratuidad. |
 | 3. Arquitectura | Revisar arquitectura/modelo; validar RLS, calificación/estimaciones, retención, método de registro sin correo de pago, backups, cuotas y contingencia. | ADRs aceptados; confirmar si el nivel gratuito soporta el piloto sin facturación ni pérdida de datos inaceptable. |
-| 4. Diseño UI/UX | Aplicar marca Órbita ya aprobada; wireframes, prototipo móvil, sistema visual, prueba con estudiantes/docentes y revisión WCAG. | Flujo diagnóstico→práctica→explicación claro, accesible y sin confundir resultados. |
-| 5. MVP | Diagnóstico anónimo en cinco áreas; banco original por área/competencia con explicación; práctica; simulacros cronometrados con blueprint oficial versionado; seguimiento, fortalezas/dificultades, meta 0–500, comparación nacional con fuente verificable, e historial autenticado; panel editorial mínimo. | Contenido revisado y suficiente para cobertura anunciada; privacidad de menores aprobada; simulacro y claves protegidos; cuotas, backup/restauración y registro gratuito resueltos. |
-| 6. Módulos adicionales | Plan semanal/calendario; lecciones ampliadas; recomendaciones adaptativas; logros, rachas y retos opcionales; herramientas institucionales. | Cada módulo muestra utilidad y no retira herramientas educativas esenciales gratuitas. |
-| 7. Pruebas | Unitarias de scoring/reglas; integración de RLS/DB; E2E de registro/práctica/guardado/resultado; dispositivos de bajo costo y conexiones lentas; prueba de teclado/lector. | Cero errores críticos conocidos, recuperación de intento probada y resultados reproducibles. |
+| 4. Diseño UI/UX | Aplicar marca Órbita; wireframes para Aprender (clase con Aprende/Demuestra), Simulacros y una sola pantalla Mi progreso; prototipo móvil y revisión WCAG. | Desbloqueo, estados vacíos y diferencias entre resultado formativo, estimación y promedio nacional son claros y accesibles. |
+| 5. MVP | Menú con Aprender, Mi progreso y Simulacros; Inicio y Perfil auxiliares. Diagnóstico anónimo desde Inicio; clases originales por área/competencia, cada una con Aprende y evaluación propia desbloqueada al completar la clase; simulacros opcionales por área, múltiples (2–5 áreas) y completos; un solo Mi progreso con meta, referencias, cinco áreas, evolución e historial; panel editorial mínimo. | Contenido revisado; regla de completar clase aprobada; blueprint vigente verificado; método de estimación y referencias válidas o mostradas como no disponibles; privacidad, persistencia, gratuidad y backups aprobados. |
+| 6. Módulos adicionales | Plan semanal/calendario; recursos multimedia adicionales; recomendaciones adaptativas; logros, rachas y retos opcionales; herramientas institucionales. | Cada módulo muestra utilidad y no retira herramientas educativas esenciales gratuitas. |
+| 7. Pruebas | Unitarias de scoring y agregación por modo/área; integración RLS/desbloqueo; E2E de clase→actividad con feedback solo al final y de cada modalidad de simulacro; dispositivos de bajo costo, teclado/lector y conexiones lentas. | Cero errores críticos conocidos; reintento/guardado probados; resultados reproducibles sin mezclar muestras no comparables. |
 | 8. Seguridad | Threat model; revisión de permisos, llaves, RLS, exposición de answer key, abuso, exportación/eliminación, logs y dependencias; pentest autorizado sobre entorno propio. | Hallazgos críticos/altos corregidos; revisar de nuevo tras correcciones. Strix puede evaluarse aquí con autorización expresa. |
 | 9. Despliegue | Publicación en subdominio gratuito `pages.dev`, sin dominio propio, correo transaccional ni servicios que exijan billing; backup manual cifrado, monitoreo de cuotas y procedimiento de pausa. | No guardar historial real hasta probar restauración, aprobar privacidad de menores y aceptar la disponibilidad limitada de planes gratuitos. Si la continuidad requerida no puede lograrse a $0, aplazar persistencia pública. |
 | 10. Publicación/promoción | Piloto gradual, difusión con colegios/docentes/bibliotecas, guías gratuitas, canal de soporte, términos claros y comunicación sin prometer puntajes. | Evaluar retención, aprendizaje, errores de contenido, accesibilidad, cuotas y costo antes de ampliar. |
@@ -21,10 +21,11 @@ Hoja de ruta recomendada, dependiente de aprobación de las decisiones abiertas 
 
 - Sitio público, propósito, fuente curricular y alcance no oficial.
 - Cinco áreas y navegación por competencia/evidencia.
+- Apartado Aprender con jerarquía área→competencia→clases y dos experiencias por clase: Aprende y Demuestra lo aprendido, esta última desbloqueada al completar el contenido.
 - Diagnóstico inicial sin cuenta en las cinco áreas, con fortalezas/dificultades orientativas.
 - Preguntas originales tipo ICFES por área y competencia, filtros y explicaciones pedagógicas.
-- Prácticas y simulacros cronometrados con estructura oficial versionada; cualquier estudiante puede completar la sesión y ver su resultado, mientras solo una cuenta guarda historial y metas.
-- Seguimiento de evolución, porcentajes con denominador, fortalezas y aspectos por mejorar.
+- Simulacros opcionales por área, múltiples y completos; actividades de clase y simulacros entregan retroalimentación al final. Cualquier estudiante puede completar la sesión y ver su resultado, mientras solo una cuenta guarda historial remoto.
+- Un solo apartado Mi progreso reúne meta, promedios, niveles por área, evolución e historial; conservar denominadores y evitar promediar resultados incompatibles.
 - Meta personal en escala 0–500 y progreso; es un objetivo, no un puntaje predicho. Mostrar progreso cuantitativo hacia ella solo si existe estimación DESPEGA validada.
 - Comparación nacional solo con referencias verificables y comparables, indicando fuente, periodo y población.
 - Historial de resultados con cuenta. Diferenciar puntajes formativos, estimaciones DESPEGA y resultados oficiales ICFES.
@@ -50,7 +51,7 @@ Hoja de ruta recomendada, dependiente de aprobación de las decisiones abiertas 
 
 ## Métricas del piloto
 
-- Activación: proporción que inicia y termina primera práctica/diagnóstico.
+- Activación: proporción que inicia y termina una clase/actividad o el diagnóstico.
 - Aprendizaje: cambio en preguntas comparables y retención espaciada; no confundir correlación con impacto causal.
 - Calidad: preguntas reportadas, ambigüedad detectada y resolución editorial.
 - Accesibilidad: tareas completadas con teclado/móvil y barreras identificadas.
