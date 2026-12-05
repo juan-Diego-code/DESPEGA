@@ -1,21 +1,15 @@
-import { Icon, type IconName } from './Icon';
+import { appRoutes, type RouteId } from '../navigation/routes';
+import { AppLink } from './AppLink';
+import { Icon } from './Icon';
 
 type SidebarProps = {
   isOpen: boolean;
   onClose: () => void;
+  activeRouteId: RouteId | null;
+  onNavigate: (path: string) => void;
 };
 
-const navigation: { label: string; icon: IconName; active?: boolean }[] = [
-  { label: 'Inicio', icon: 'home', active: true },
-  { label: 'Diagnóstico', icon: 'diagnostic' },
-  { label: 'Practicar', icon: 'practice' },
-  { label: 'Simulacros', icon: 'simulation' },
-  { label: 'Mi progreso', icon: 'progress' },
-  { label: 'Mi meta', icon: 'target' },
-  { label: 'Perfil y configuración', icon: 'user' },
-];
-
-export function Sidebar({ isOpen, onClose }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, activeRouteId, onNavigate }: SidebarProps) {
   return (
     <>
       {isOpen && (
@@ -31,33 +25,32 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           <Icon name="close" />
           <span>Cerrar menú</span>
         </button>
-        <a className="brand" href="#main-content" onClick={onClose}>
+        <AppLink className="brand" to="/" onNavigate={onNavigate} onClick={onClose} aria-label="DESPEGA, ir a Inicio">
           <span className="brand__orbit" aria-hidden="true">
             <span />
           </span>
           <span className="brand__copy">
             <span className="brand__name">DESPEGA</span>
-            <span className="brand__slogan">Tu próximo logro comienza aquí.</span>
           </span>
-        </a>
+        </AppLink>
 
         <nav className="sidebar__nav" aria-label="Navegación principal">
-          {navigation.map(({ label, icon, active }) => (
-            <button
-              className={`nav-item${active ? ' nav-item--active' : ''}`}
-              type="button"
-              key={label}
-              aria-current={active ? 'page' : undefined}
-              aria-disabled={!active}
-              disabled={!active}
-              title={active ? undefined : 'Disponible en una fase posterior'}
-              onClick={active ? onClose : undefined}
-            >
-              <Icon name={icon} className="nav-item__icon" />
-              <span>{label}</span>
-              {!active && <span className="sr-only">Disponible en una fase posterior</span>}
-            </button>
-          ))}
+          {appRoutes.map(({ id, label, icon, path }) => {
+            const active = activeRouteId === id;
+            return (
+              <AppLink
+                className={`nav-item${active ? ' nav-item--active' : ''}`}
+                to={path}
+                onNavigate={onNavigate}
+                onClick={onClose}
+                key={id}
+                aria-current={active ? 'page' : undefined}
+              >
+                <Icon name={icon} className="nav-item__icon" />
+                <span>{label}</span>
+              </AppLink>
+            );
+          })}
         </nav>
 
         <div className="sidebar__footer">

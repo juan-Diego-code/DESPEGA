@@ -166,13 +166,13 @@ function TrendChart() {
 function Insights() {
   return (
     <Panel title="Fortalezas y aspectos por mejorar" icon="spark" className="insights-panel">
-      <div className="insight-group insight-group--improve">
+      <div className="insight-group">
         <h3><span className="insight-marker insight-marker--strength" />Fortalezas de ejemplo</h3>
         <ul>
           {dashboardDemo.strengths.map((item) => <li key={item}>{item}</li>)}
         </ul>
       </div>
-      <div className="insight-group">
+      <div className="insight-group insight-group--improve">
         <h3><span className="insight-marker insight-marker--improve" />Para seguir practicando</h3>
         <ul>
           {dashboardDemo.improvementAreas.map((item) => <li key={item}>{item}</li>)}

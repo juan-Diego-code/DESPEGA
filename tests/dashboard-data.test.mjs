@@ -19,7 +19,7 @@ test('dashboard demo is explicitly fictional and contains the five Saber 11 area
 
 test('the demonstration uses one goal value and keeps the national reference unavailable', () => {
   assert.equal(dashboardDemo.score.goalScore, 430);
-  assert.equal(dashboardDemo.comparison.goalScore, dashboardDemo.score.goalScore);
+  assert.equal('goalScore' in dashboardDemo.comparison, false);
   assert.equal(dashboardDemo.comparison.status, 'unavailable');
   assert.equal(dashboardDemo.comparison.reference, null);
 });

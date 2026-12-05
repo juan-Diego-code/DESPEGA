@@ -26,7 +26,6 @@ export type DashboardDemo = {
   improvementAreas: string[];
   comparison: {
     status: 'unavailable';
-    goalScore: number;
     year: null;
     source: null;
     reference: null;
@@ -65,7 +64,6 @@ export const dashboardDemo: DashboardDemo = {
   ],
   comparison: {
     status: 'unavailable',
-    goalScore: 430,
     year: null,
     source: null,
     reference: null,

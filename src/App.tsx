@@ -1,16 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
+import { AppLink } from './components/AppLink';
 import { Icon } from './components/Icon';
+import { ProvisionalPage } from './components/ProvisionalPage';
 import { Sidebar } from './components/Sidebar';
 import { ThemeToggle, type Theme } from './components/ThemeToggle';
-
-const mobileItems = [
-  { label: 'Inicio', icon: 'home' as const, active: true },
-  { label: 'Diagnóstico', icon: 'diagnostic' as const },
-  { label: 'Practicar', icon: 'practice' as const },
-  { label: 'Simulacros', icon: 'simulation' as const },
-  { label: 'Progreso', icon: 'progress' as const },
-];
+import { appRoutes, mobileRouteIds, routeFromPath } from './navigation/routes';
 
 function getInitialTheme(): Theme {
   if (typeof window === 'undefined') return 'dark';
@@ -26,6 +21,28 @@ function getInitialTheme(): Theme {
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pathname, setPathname] = useState(() => window.location.pathname);
+  const route = routeFromPath(pathname);
+
+  function navigate(path: string) {
+    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+    setPathname(path);
+    setMenuOpen(false);
+    window.scrollTo(0, 0);
+  }
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setPathname(window.location.pathname);
+      setMenuOpen(false);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    document.title = `DESPEGA | ${route?.label ?? 'Página no encontrada'}`;
+  }, [route]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -48,7 +65,12 @@ export default function App() {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Saltar al contenido principal</a>
-      <Sidebar isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
+      <Sidebar
+        isOpen={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        activeRouteId={route?.id ?? null}
+        onNavigate={navigate}
+      />
 
       <div className="app-main">
         <header className="topbar">
@@ -62,7 +84,7 @@ export default function App() {
           >
             <Icon name={menuOpen ? 'close' : 'menu'} />
           </button>
-          <span className="topbar__context">Panel del estudiante</span>
+          <span className="topbar__context">{route?.label ?? 'Página no encontrada'}</span>
           <div className="topbar__actions">
             <span className="topbar__demo-label"><span />Demostración</span>
             <ThemeToggle
@@ -72,23 +94,39 @@ export default function App() {
           </div>
         </header>
 
-        <Dashboard studentName="Estudiante" />
+        {route?.kind === 'dashboard' && <Dashboard studentName="Estudiante" />}
+        {route?.kind === 'provisional' && <ProvisionalPage route={route} onNavigate={navigate} />}
+        {!route && (
+          <main className="dashboard-content provisional-page" id="main-content">
+            <div className="page-heading"><div><p className="eyebrow">DESPEGA</p><h1>Página no encontrada</h1></div></div>
+            <section className="panel provisional-card">
+              <p>La dirección que abriste no corresponde a una sección disponible.</p>
+              <AppLink className="button button--secondary provisional-card__home" to="/" onNavigate={navigate}>
+                <Icon name="home" />Volver a Inicio
+              </AppLink>
+            </section>
+          </main>
+        )}
       </div>
 
       <nav className="mobile-nav" aria-label="Navegación rápida">
-        {mobileItems.map(({ label, icon, active }) => (
-          <button
-            className={`mobile-nav__item${active ? ' mobile-nav__item--active' : ''}`}
-            type="button"
-            key={label}
-            aria-current={active ? 'page' : undefined}
-            disabled={!active}
-            title={active ? undefined : 'Disponible en una fase posterior'}
-          >
-            <Icon name={icon} />
-            <span>{label}</span>
-          </button>
-        ))}
+        {mobileRouteIds.map((id) => {
+          const item = appRoutes.find((candidate) => candidate.id === id);
+          if (!item) return null;
+          const active = route?.id === item.id;
+          return (
+            <AppLink
+              className={`mobile-nav__item${active ? ' mobile-nav__item--active' : ''}`}
+              to={item.path}
+              onNavigate={navigate}
+              key={item.id}
+              aria-current={active ? 'page' : undefined}
+            >
+              <Icon name={item.icon} />
+              <span>{item.label}</span>
+            </AppLink>
+          );
+        })}
       </nav>
     </div>
   );
