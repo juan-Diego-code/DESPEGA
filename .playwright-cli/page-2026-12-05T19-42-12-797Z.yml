@@ -1,0 +1,11 @@
+- region "Aviso de cookies" [ref=e5]:
+  - generic [ref=e6]:
+    - heading "Cookies y medición" [level=2] [ref=e7]
+    - paragraph [ref=e8]:
+      - text: "Usamos almacenamiento del navegador para mantener tu sesión y recordar tus preferencias: eso es necesario para que Skora funcione. Aparte, queremos medir de forma anónima qué partes se usan, y para eso sí te pedimos permiso. Puedes cambiar de opinión cuando quieras desde Configuración."
+      - link "Cómo tratamos tus datos" [ref=e9] [cursor=pointer]:
+        - /url: /privacy
+      - text: .
+  - generic [ref=e10]:
+    - button "Solo lo necesario" [ref=e11] [cursor=pointer]
+    - button "Aceptar la medición" [ref=e12] [cursor=pointer]
