@@ -12,32 +12,30 @@ flowchart LR
   CDN -->|Auth, catálogo público, lectura/escritura permitida| API[Supabase API]
   API --> AUTH[Supabase Auth]
   API --> DB[(PostgreSQL + RLS)]
-  API --> STORE[Supabase Storage: assets propios]
   DB --> ENGINE[Funciones SQL / Edge Functions: selección, respuestas, calificación]
   ENGINE --> DB
   EDITOR[Editor/revisor] --> ADMIN[Panel editorial protegido]
   ADMIN --> API
-  AUTH --> MAIL[SMTP transaccional: Resend u otro]
-  CDN --> LOG[Telemetría mínima, con consentimiento si no es esencial]
+  CDN --> LOG[Sin analítica externa en MVP]
 ```
 
-El diagrama describe el destino lógico, no una configuración creada. Puede simplificarse aún más durante el piloto: hosting estático, Supabase y proveedor SMTP; evitar analítica externa al inicio.
+El diagrama describe la propuesta, no una configuración creada. Para el MVP: Cloudflare Pages, Supabase Free y PostgreSQL; sin SMTP, Storage, IA, dominio de pago ni analítica externa. El registro persistente depende de resolver un método gratuito con recuperación aceptable.
 
 ## Componentes y límites
 
 ### Cliente web
 
-- React + TypeScript + Vite; UI por módulos: Inicio, diagnóstico, práctica, simulacro, resultados, plan, perfil y administración.
+- React + TypeScript + Vite; UI por módulos: Inicio, diagnóstico, práctica, simulacro, seguimiento/meta, perfil y administración.
 - Cliente público solo usa clave publicable de Supabase. Nunca incluir `service_role`/secret key en código cliente o variables públicas.
-- No descargar claves de respuesta antes del envío. Preguntas publicadas se presentan por función segura; la clave y racional pedagógico se mantienen en tabla no expuesta o schema privado.
+- Claves y explicaciones por opción permanecen en tablas/esquemas no expuestos. La función entrega cada pregunta sin clave; solo después de registrar la respuesta devuelve corrección y explicación de ese ítem.
 - Guardado autosuficiente local de selección mientras navega, con indicador visible de sincronización; al reconectar, subir solo respuestas de usuario autenticado con verificación de propiedad.
 
 ### Backend/datos
 
-- PostgreSQL es fuente de verdad para currículo, versiones de ítems, intentos, respuestas y progreso.
-- Auth gestiona identidad/sesión; `profiles` mantiene únicamente preferencias y datos educativos indispensables.
+- PostgreSQL es fuente de verdad para currículo, versiones de ítems, intentos, respuestas, metas y progreso.
+- Auth gestiona identidad/sesión; `profiles` mantiene solo preferencias y datos educativos indispensables. El diagnóstico invitado es temporal en el navegador y no recoge PII; guardar historial/metas requiere cuenta.
 - RLS activa en cada tabla expuesta. Las políticas deben expresar propietario, rol y estado de publicación; “usuario autenticado” por sí solo no concede acceso a todas las filas.
-- Función/endpoint confiable crea intento, selecciona preguntas elegibles, guarda su versión y calcula resultado. No tomar respuesta correcta ni score enviado por el navegador como dato confiable.
+- Función SQL/RPC confiable crea intento, selecciona preguntas elegibles, guarda versión/orden y tiempo, valida respuestas y calcula resultados. Nunca aceptar score o clave del navegador como dato confiable; la clave no se entrega antes de responder cada ítem.
 - Edge Functions solo para operaciones que no se expresen de forma sencilla en Postgres o para integrar correo/servicios externos. Cualquier secreto vive en variables del backend.
 
 ### Identidad y permisos
@@ -48,6 +46,7 @@ Roles mínimos: visitante, estudiante autenticado, editor, revisor y administrad
 
 - Pedir solo correo/login y preferencias mínimas; evitar nombre legal, documento, fecha de nacimiento exacta, dirección, colegio, género u otros datos que no se necesiten para enseñar.
 - Definir si menores pueden usar diagnóstico anónimo y cómo se recoge autorización/participación del representante legal para cuentas persistentes. Alinear con Ley 1581/2012, Decreto 1074/2015 y orientación SIC; requieren revisión jurídica local.
+- Antes de cuentas de estudiantes, revisar con asesoría local el interés superior, autorización/participación del representante cuando corresponda, derechos, retención y transferencias a proveedores. No recopilar fecha de nacimiento exacta si no es indispensable; el diagnóstico invitado no pide datos personales.
 - Guardar evidencia de versión de aviso/consentimiento y finalidades aceptadas, con fecha y forma de retirada.
 - Nunca incluir edad, identidad o historial personal en analítica de terceros o prompts de IA. No perfilar publicidad ni vender datos.
 - Retención definida: separar actividad educativa de registros de seguridad, purgar o anonimizar conforme a una política publicada. Proveer acceso, corrección, exportación y eliminación.
@@ -97,7 +96,7 @@ sequenceDiagram
 
 ### Calificación y seguimiento
 
-La primera versión usa aciertos/total por práctica, desgloses por área/competencia/evidencia y tiempos si se miden de manera transparente. Para una muestra pequeña mostrar denominador y cautela (“en estos 4 ítems”), no etiquetas deterministas de dominio ni estimado de puntaje ICFES. No afirmar escala oficial ni equivalencia con informe ICFES. Recomendaciones iniciales se basan en reglas explicables: evidencia con menor precisión en muestra suficiente, lección relacionada y nueva práctica espaciada.
+La primera versión usa aciertos/total por práctica, desgloses por área/competencia/evidencia y tiempos si se miden transparentemente. Distinguir: puntaje formativo de práctica, estimación DESPEGA y resultado oficial ICFES. La meta sobre 500 es un objetivo personal, no una predicción. No llamar “estimación” a un puntaje hasta definir una metodología versionada y validada; siempre mostrar denominador, fuente y cautela. No importar ni representar como oficial un resultado que DESPEGA haya calculado. Recomendaciones iniciales se basan en reglas explicables y muestras suficientes.
 
 ## Panel administrativo
 
@@ -109,7 +108,7 @@ La primera versión usa aciertos/total por práctica, desgloses por área/compet
 
 ## Disponibilidad y costo
 
-Cloudflare Pages para frontend estático y Supabase Free para prototipo/piloto, con exportaciones/backups fuera de banda documentados. No guardar el único historial de estudiantes en el Free sin mecanismo de backup y restauración probado. Supabase puede pausar proyectos inactivos y Free no brinda backups automáticos; el correo de prueba no sirve para cualquier alumno. Antes de abrir registro público se decide presupuesto de dominio, correo, backup y servicio de producción. Establecer límites de gasto, alertas de cuota y respuesta cuando se alcanza límite: conservar datos, avisar y permitir modo consulta o reintentar, sin perder respuestas.
+Cloudflare Pages Free en `*.pages.dev` y Supabase Free son la propuesta para piloto sin facturación. No usar dominio propio, Supabase Storage, SMTP ni API de pago. Supabase Free puede pausar proyectos inactivos y no ofrece backup automático; requiere exportación manual cifrada y restauración probada antes de guardar historial real. No hay SLA ni backup garantizados; este stack no garantiza continuidad a $0. Desactivar billing/upgrades y, al agotar una cuota, detener o degradar la función sin perder respuestas. Si el riesgo no se acepta, aplazar persistencia pública.
 
 ## Riesgos y mitigaciones
 
@@ -117,12 +116,39 @@ Cloudflare Pages para frontend estático y Supabase Free para prototipo/piloto, 
 |---|---|
 | Se exponen claves de respuestas vía API | Separación de tabla/esquema y endpoint; pruebas de permisos y revisión de respuestas de red en la implementación. |
 | RLS demasiado abierta o acceso cruzado a datos | RLS por tabla/operación, propiedad explícita, índices en columnas de política y tests negativos entre usuarios. |
-| Pérdida de resultados por pausa/ausencia de backup | Exportación automática fuera del proveedor en piloto; backup restaurable; contrato de backup pagado antes de operar datos importantes. |
-| Correo no llega o cuota gratuita se agota | Correo transaccional verificado, alertas, cuota sin sobrecargo automático, recuperación alternativa de cuenta. |
+| Pérdida de resultados por pausa/ausencia de backup | Exportación manual cifrada fuera del proveedor y restauración probada antes del piloto; no prometer copia automática ni contratar servicio pago bajo la regla actual de $0. Si el respaldo manual no basta, no guardar historial persistente. |
+| Registro/recuperación dependen de SMTP de pago o proveedor externo | No activar cuentas persistentes hasta definir un método de acceso $0 con recuperación aceptable; el SMTP Free de Supabase no es correo público. |
 | Datos de estudiantes menores tratados sin base/consentimiento claro | Mínima recolección, diagnóstico invitado, flujo de autorización/derechos definido con asesoría. |
 | Contenido oficial protegido o error factual | Producción original, registro de referencias/licencias, validación docente y control de cambios. |
 | Índice estadístico engaña | Mostrar tamaño de muestra, advertencias y no predecir score oficial. |
+| Comparación nacional no tiene referencia comparable | Mostrar fuente, año, cohorte, escala y límites; si falta evidencia verificable, indicar “referencia no disponible”. |
+| Estimación se interpreta como puntaje oficial | Etiquetas persistentes para práctica, estimación DESPEGA y resultado oficial; no afirmar equivalencia sin validación. |
 | Quotas/CDN interrumpen un simulacro | Autosave con señal de persistencia, reintento idempotente, límites supervisados y prueba de recuperación. |
+
+## Modelo de amenazas ligero
+
+| Abuso (probabilidad inicial) | Impacto | Mitigación/detección/recuperación |
+|---|---|---|
+| Un estudiante cambia el ID de una petición para leer respuestas o historial de otra cuenta (**media**) | Divulgación de datos educativos y pérdida de confianza | RLS por fila y operación, propiedad vinculada a `auth.uid()`, índices de ownership, test negativo entre dos usuarios; alertar accesos denegados inusuales. |
+| Un usuario obtiene clave de respuesta antes de contestar o altera el resultado (**media**) | Simulacro pierde valor y estadísticas son falsas | Tabla privada para keys, endpoint seguro, cálculo server-side e idempotente; registrar versión de algoritmo e intento. |
+| Atacante automatiza signup, diagnóstico o reportes (**media**) | Agotamiento de cuota/correo y servicio indisponible | Rate limits, tamaño máximo de payload, límites de envío, captcha solo ante abuso; cuotas/alertas y desactivar envío de exceso. |
+| Cuenta editorial comprometida publica contenido malo o cambia roles (**baja-media**) | Información errónea, exposición de operaciones administrativas | MFA para cuentas internas si disponible, roles mínimos, separación autor/revisor, auditoría, despublicación y rollback de versiones. |
+| Pérdida, filtración o retención indebida de información de menores (**media**) | Daño a privacidad y obligación de respuesta | Recolección mínima, consentimiento definido, cifrado TLS/en reposo según proveedor, retención/eliminación, acceso restringido, plan de incidentes y restauración. |
+
+Estas probabilidades son estimaciones iniciales sin telemetría propia. Revisarlas con datos de uso y al concretar amenazas técnicas; no sustituyen una evaluación legal formal.
+
+## Controles por límite de confianza y evidencia pendiente de implementación
+
+- **Navegador ↔ API:** TLS, validar entradas/tamaños, cabeceras seguras, no incluir secrets, limitar abuso. Evidencia: configuración de deploy, revisión de bundle y pruebas de límites.
+- **API ↔ PostgreSQL:** menor privilegio, RLS y grants explícitos por tabla, políticas de lectura/escritura y pruebas cruzadas. Evidencia: migraciones, suite pgTAP/RLS, matriz de roles y consultas de control.
+- **Contenido ↔ estudiante:** servir solo publicado; ocultar answer key hasta el momento correcto; versionar pregunta y explicación. Evidencia: inspección de payloads y prueba del flujo de calificación.
+- **Operación/admin:** MFA cuando esté disponible, cuentas internas separadas, auditoría y rotación/revocación de claves. Evidencia: lista de administradores, registros de auditoría y procedimiento de baja.
+- **Datos ↔ proveedores:** documentar categorías, finalidades, subprocesadores, transferencias/retención y consentimiento; revisar legalmente los contratos. Evidencia: inventario de datos, política publicada y registro de autorización.
+- **Disponibilidad:** backup independiente y prueba periódica de recuperación, monitorización de error/cuota y plan de incidente. Evidencia: reporte de restauración y checklist de release.
+
+## Riesgo residual antes de lanzamiento
+
+Sin revisión del flujo de menores, método de acceso gratuito, prueba de respaldo/restauración y aceptación explícita de pausa/indisponibilidad, no guardar datos identificables ni historial importante. Las cuotas gratuitas permiten un piloto con límites, no una garantía de servicio público continuo; si la continuidad necesaria no puede resolverse sin pagar, aplazar persistencia pública.
 
 ## Decisiones de arquitectura recomendadas
 
@@ -132,4 +158,4 @@ Cloudflare Pages para frontend estático y Supabase Free para prototipo/piloto, 
 4. Hosting de frontend independiente del backend para mantener portabilidad y cachear assets.
 5. Ninguna IA requerida para completar una ruta de aprendizaje.
 
-Fuentes técnicas clave: [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Supabase producción](https://supabase.com/docs/guides/deployment/going-into-prod), [Ley 1581](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981).
+Fuentes técnicas clave: [alternativas y cuotas registradas](alternativas-tecnologicas.md), [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Supabase producción](https://supabase.com/docs/guides/deployment/going-into-prod), [Ley 1581](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981).

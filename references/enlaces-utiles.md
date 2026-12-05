@@ -15,6 +15,8 @@ Fecha de consulta de páginas con precios/límites: **5-dic-2026**. Revisar vige
 ## ICFES
 
 - [Guía de orientación Saber 11](https://www.icfes.gov.co/evaluaciones-icfes/saber-11/guia-de-orientacion-examen-saber-11/)
+- [Guía 2026-2, estructura estándar](https://www.icfes.gov.co/wp-content/uploads/2026/03/17-marzo-guia-de-orientacion-saber-11-2026-2.pdf#page=12)
+- [Guía 2026-2, tablas de Lectura Crítica, Sociales, Ciencias e Inglés](https://www.icfes.gov.co/wp-content/uploads/2026/03/17-marzo-guia-de-orientacion-saber-11-2026-2.pdf)
 - [Saber 11: descripción e infografías](https://www.icfes.gov.co/evaluaciones-icfes/saber-11/)
 - [Familiarízate con Saber 11](https://www.icfes.gov.co/evaluaciones-icfes/saber-11/familiarizate-con-el-examen-saber-11/)
 - [Caja de herramientas: práctica](https://www.icfes.gov.co/caja-de-herramientas-saber-11/practica/)

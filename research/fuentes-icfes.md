@@ -22,10 +22,10 @@ La guía organiza cuatro pruebas mediante Diseño Centrado en Evidencias: compet
 
 | Área | Competencias/organización publicada en guía 2026-2 | Enfoque para contenido original |
 |---|---|---|
-| Lectura Crítica | Identificar/comprender contenidos locales; comprender articulación y sentido global; reflexionar y evaluar contenido. La guía detalla tipos de texto y distribución de preguntas por afirmación. | Textos originales de propósito y género variados; preguntas apoyadas en el texto disponible, con inferencias sustentadas y explicación de distractores. |
+| Lectura Crítica | Afirmación 1: identificar y entender contenidos locales (25 %); Afirmación 2: comprender articulación/sentido global (42 %); Afirmación 3: reflexionar y evaluar contenido (33 %). La distribución aproximada por tipo de texto incluye continuo literario 24 %, informativo no filosófico 30 %, informativo-filosófico 30 %, discontinuo literario 8 % e informativo 8 %. | Textos originales de propósito y género variados; preguntas apoyadas en el texto disponible, con inferencias sustentadas y explicación de distractores. |
 | Matemáticas | Interpretación y representación; formulación y ejecución; argumentación. Distribución publicada en guía: 34 %, 43 %, 23 %. | Situaciones contextualizadas, tablas/gráficas originales, razonamiento y justificación; indicar fórmula solo cuando proceda. |
 | Sociales y Ciudadanas | Pensamiento social (30 %); interpretación y análisis de perspectivas (40 %); pensamiento reflexivo y sistémico (30 %). | Fuentes/casos propios y verificables, análisis de relaciones y perspectivas; no medir opinión moral como respuesta correcta. |
-| Ciencias Naturales | Explicación de fenómenos; uso comprensivo del conocimiento científico; indagación. La guía cruza competencias con componentes biológico, físico, químico y CTS. | Experimentos/datos ficticios coherentes o datos reales citados, lectura de evidencia y explicación causal. |
+| Ciencias Naturales | Uso comprensivo del pensamiento científico (30 %), explicación de fenómenos (30 %) e indagación (40 %). Componentes: biológico (30 %), físico (30 %), químico (30 %) y ciencia, tecnología y sociedad/CTS (10 %); la tabla oficial cruza las dimensiones. | Experimentos/datos ficticios coherentes o datos reales citados, lectura de evidencia y explicación causal. |
 | Inglés | Siete partes con porcentajes 11 %, 11 %, 11 %, 18 %, 16 %, 11 % y 22 %; evalúa lectura y uso de lengua. La guía identifica niveles Pre A1, A1, A2 y B1. | Instrucciones claras, vocabulario y situaciones originales; comprobar nivel y accesibilidad sin cambiar lo que mide cada ítem. |
 
 Los porcentajes son proporciones de preguntas de la guía consultada, no garantías de que cada simulacro corto contenga idéntica proporción ni predicción de puntaje.
@@ -33,6 +33,7 @@ Los porcentajes son proporciones de preguntas de la guía consultada, no garant�
 ## Recursos públicos oficiales
 
 - [Guía de orientación Saber 11 2026-2](https://www.icfes.gov.co/evaluaciones-icfes/saber-11/guia-de-orientacion-examen-saber-11/) (página de descarga; enlace del PDF vigente desde allí).
+- [Guía 2026-2, tabla de estructura estándar](https://www.icfes.gov.co/wp-content/uploads/2026/03/17-marzo-guia-de-orientacion-saber-11-2026-2.pdf#page=12), [Lectura Crítica](https://www.icfes.gov.co/wp-content/uploads/2026/03/17-marzo-guia-de-orientacion-saber-11-2026-2.pdf#page=45), [Sociales](https://www.icfes.gov.co/wp-content/uploads/2026/03/17-marzo-guia-de-orientacion-saber-11-2026-2.pdf#page=53), [Ciencias](https://www.icfes.gov.co/wp-content/uploads/2026/03/17-marzo-guia-de-orientacion-saber-11-2026-2.pdf#page=62) e [Inglés](https://www.icfes.gov.co/wp-content/uploads/2026/03/17-marzo-guia-de-orientacion-saber-11-2026-2.pdf#page=63).
 - [Acerca de Saber 11](https://www.icfes.gov.co/evaluaciones-icfes/saber-11/).
 - [Familiarízate con el examen](https://www.icfes.gov.co/evaluaciones-icfes/saber-11/familiarizate-con-el-examen-saber-11/).
 - [Caja de herramientas: práctica](https://www.icfes.gov.co/caja-de-herramientas-saber-11/practica/): ejemplos explicados, cuadernillos con preguntas de aplicaciones anteriores y videos accesibles.
@@ -64,7 +65,7 @@ Una proporción correcta por competencia a partir de pocos ítems tiene alta inc
 ## Fuentes sobre derechos y datos
 
 - [Guía oficial Saber 11](https://www.icfes.gov.co/wp-content/uploads/2026/03/17-marzo-guia-de-orientacion-saber-11-2026-2.pdf) (incluye advertencia de derechos, estructura y especificaciones).
-- [Condiciones de uso de publicaciones ICFES](https://www.icfes.gov.co/wp-content/uploads/2025/04/Cuadernillo_pensamiento-cienti%CC%81fico_Cuadernillo_de_preguntas_pensamiento_cientifico_saber_pro_2018.pdf) (sección “Términos y condiciones de uso para publicaciones y obras de propiedad del Icfes”; verificar siempre la política vigente aplicable al activo concreto).
+- [Condiciones de uso de publicaciones ICFES](https://www.icfes.gov.co/wp-content/uploads/2025/04/Cuadernillo_pensamiento_cienti%CC%81fico_Cuadernillo_de_preguntas_pensamiento_cientifico_saber_pro_2018.pdf#page=3) (sección “Términos y condiciones de uso para publicaciones y obras de propiedad del Icfes”; verificar siempre la política vigente aplicable al activo concreto).
 - [Ley 23 de 1982, compilación jurídica ICFES](https://normograma.icfes.gov.co/Compilacion/docs/ley_0023_1982.htm).
 - [Ley 1581 de 2012, Gestor Normativo de Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981).
 - [Orientación SIC sobre datos de niños, niñas y adolescentes](https://sedeelectronica.sic.gov.co/sites/default/files/normatividad/Concepto_13-33980.pdf).

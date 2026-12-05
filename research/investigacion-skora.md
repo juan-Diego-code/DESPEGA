@@ -14,7 +14,7 @@ La investigación confirmó interacciones públicas y la información que Skora 
 |---|---|---|
 | [Inicio](https://www.skora.academy/) | CTA de registro e inicio de sesión; acceso al diagnóstico sin cuenta; explicación en tres pasos; muestra de microlección y práctica con explicación; cinco áreas; tabla de planes; preguntas frecuentes; enlaces legales y de metodología. | Verificado públicamente |
 | [Diagnóstico](https://www.skora.academy/diagnostico) | Presenta 15 preguntas de las cinco áreas, estimado de 15–20 minutos, sin registro. Dice que al final presenta áreas fuertes y por reforzar; advierte que es una foto orientativa, no una predicción del puntaje. Señala que las preguntas son originales de Skora, no preguntas oficiales. | Verificado en la pantalla previa; resultado final no recorrido en esta investigación |
-| Inicio de sesión / registro | Enlaces públicos a rutas de login y registro. No se enviaron formularios ni se completó registro. | Parcialmente verificado |
+| Inicio de sesión / registro | Login visible: acceso con Google o correo/contraseña, “recordar mi sesión” y recuperación de contraseña. Registro visible: CTA con Google o correo y casilla que declara ser mayor de edad o contar con autorización de representante legal y aceptar términos/privacidad. No se enviaron formularios ni se completó registro. | Verificado en pantallas previas; validación y envío no investigados |
 | Panel, asignaturas, lecciones y progreso | La página de inicio describe rutas, lecciones, quizzes diarios, metas y analítica. El sitio público no revela el flujo autenticado. | Declaración del proveedor, no verificada en panel |
 | [Metodología](https://www.skora.academy/metodologia) | Declara alineación con guía vigente, organización competencia–afirmación–evidencia, contenido original, revisiones automatizadas y manuales, y reportes desde lecciones/quizzes/simulacros. | Verificada como contenido publicado; controles internos no auditados |
 | [Metodología de simulacros](https://www.skora.academy/metodologia-simulacros) | Declara bancos separados de práctica y simulacro, sorteo en servidor, grupos de preguntas asociados, preguntas por área según guía vigente, mapas de resultados y explicación de distractores. | Verificada como descripción; algoritmo y resultados no observados |
@@ -38,6 +38,7 @@ Los valores son una captura temporal de la oferta pública, no una cotización n
 - Página de aterrizaje de una sola columna, secciones narrativas, CTA de registro y bloques de beneficios.
 - Marca con mascota ilustrada (zorro), iconografía de interfaz y ejemplos de tarjetas para lección/práctica.
 - Barra superior con acceso a cuenta; pie con navegación de producto, privacidad y canales de contacto.
+- Las pantallas de acceso muestran mensaje de bienvenida/beneficio junto al formulario; el registro anuncia opción Google o correo y publica el requisito de mayoría de edad/autorización del representante.
 - Aviso de consentimiento separa almacenamiento necesario de medición opcional y ofrece dos acciones explícitas.
 - La demostración de práctica muestra área, progreso de pregunta, opciones A–D, explicación y botón para continuar.
 - El diagnóstico destaca duración, alcance y límites de interpretación antes de empezar.
@@ -48,7 +49,7 @@ Estas notas describen patrones funcionales, no una guía para replicar composici
 
 La carga pública incluía JavaScript propio (`/js/main.js` y `/js/config/runtime.js`), una SPA con navegación basada en fragmentos `#/...`, y recursos de `@supabase/supabase-js`, KaTeX, Google Analytics/Tag Manager y Cloudflare Insights. El beacon de Cloudflare es evidencia de uso de ese servicio de analítica/rendimiento, no prueba concluyente de que todo el hosting use Cloudflare. El SDK Supabase indica una integración aparente con Supabase, pero por sí solo no prueba el uso de Auth, Postgres o Storage, ni la configuración del backend.
 
-No fue posible establecer de forma confiable el proveedor de base de datos, topología de backend, framework (la evidencia pública observada apunta a JavaScript sin indicios de React en los scripts enumerados), APIs internas, controles de seguridad, proveedor de correo ni pipeline de despliegue. No se inspeccionaron endpoints privados o datos de red de usuarios.
+No fue posible establecer de forma confiable el proveedor de base de datos, topología de backend, framework (la evidencia pública observada apunta a JavaScript sin indicios de React en los scripts enumerados), APIs internas, controles de seguridad, proveedor de correo ni pipeline de despliegue. No se inspeccionaron endpoints privados o datos de red de usuarios. La meta viewport observada restringe zoom manual; la propuesta propia debe permitir ampliación y no repetir esa decisión.
 
 ## Lo que no se verificó
 
