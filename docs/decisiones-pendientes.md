@@ -4,8 +4,8 @@ Estas decisiones afectan alcance, diseño o costos; las recomendaciones siguient
 
 | Decisión | Propuesta base | Qué cambia según respuesta |
 |---|---|---|
-| Marca visual | **Cerrada:** DESPEGA, “Tu próximo logro comienza aquí.”, descriptor “Plataforma de preparación Saber 11”, paleta Órbita. La combinación con contraste AA y modo claro/oscuro queda por validar en diseño. | Solo revisar disponibilidad legal del nombre antes de publicar; el dominio propio no es requisito y queda excluido del MVP por costo. |
-| Navegación lateral | **Cerrada:** apartados funcionales Aprender, Mi progreso y Simulacros; Inicio y Perfil auxiliares. Aprende/Demuestra son experiencias internas de cada clase; Meta, Estadísticas e Historial son bloques de Mi progreso; no hay opción Práctica libre. | El frontend debe alinear enlaces/rutas y el menú móvil con esta jerarquía; no se requiere decisión adicional de producto. |
+| Marca visual | **Cerrada:** DESPEGA, “Tu próximo logro comienza aquí.”, descriptor “Plataforma de preparación Saber 11”, paleta Órbita. Modos claro/oscuro están implementados parcialmente; una auditoría WCAG 2.2 AA completa sigue pendiente. | Revisar disponibilidad legal del nombre y contraste/accesibilidad antes de publicar; dominio propio excluido del MVP por costo. |
+| Navegación lateral | **Cerrada:** apartados funcionales Aprender, Mi progreso y Simulacros; Inicio y Perfil auxiliares. Aprende/Demuestra son experiencias internas de cada clase; Meta, Estadísticas e Historial son bloques de Mi progreso; no hay opción Práctica libre. | **Brecha de implementación:** el lateral actual aún incluye Diagnóstico y Mi meta como entradas independientes; la navegación móvil no ofrece Perfil y sí Diagnóstico. Alinear rutas y menús con la jerarquía aprobada antes de considerar esta tarea cerrada. |
 | Público y edades | Diseñar para estudiantes 10.º–11.º, muchos menores; recopilar edad solo si es necesaria para flujo legal. | Registro, consentimiento, anuncios/analítica, retención y derechos. |
 | Autorización/participación de representante legal | Diseñar flujo conforme a revisión jurídica de Ley 1581 y orientación SIC; escuchar la opinión del estudiante y minimizar datos. No asumir que un checkbox simple basta. | Se determina si hay cuenta persistente, quién autoriza y cómo registrar evidencia. |
 | Diagnóstico sin cuenta | **Cerrada:** permitir el diagnóstico inicial en las cinco áreas sin crear cuenta y sin PII; guardar solo en memoria/local del navegador durante la sesión. | Acordar borrado/expiración exactos y controles antiabuso sin fingerprinting invasivo. |
@@ -28,7 +28,7 @@ Estas decisiones afectan alcance, diseño o costos; las recomendaciones siguient
 | Gamificación | Metas/rachas opcionales no punitivas; sin ranking público al inicio. | Moderación, privacidad y métricas de efecto en aprendizaje. |
 | Administración | Un flujo editorial con revisión obligatoria; separar roles cuando crezca el equipo. | Permisos, asignación de editores y trazabilidad. |
 
-## Aprobaciones requeridas antes de desarrollo
+## Decisiones necesarias antes de backend, persistencia y publicación
 
 1. Aceptar explícitamente el alcance del MVP y la regla de que contenido y práctica esenciales permanecen gratis.
 2. Resolver con asesoría adecuada el consentimiento y tratamiento de datos de menores, incluyendo uso invitado y referencias temporales de sesión sin cuenta.
@@ -41,4 +41,4 @@ Estas decisiones afectan alcance, diseño o costos; las recomendaciones siguient
 9. Validar blueprint vigente del simulacro completo, conteo/distribución y tiempo sugerido; confirmar tratamiento persistente/local de intentos invitados.
 10. Aprobar reglas de agregación por área, modalidad y muestra para que las estadísticas no mezclen porcentajes ni escalas incompatibles.
 
-La fase actual entrega una base para esas decisiones; no autoriza iniciar implementación por sí sola.
+El trabajo de frontend ya tiene autorización por fases y está parcialmente implementado. Esta lista no bloquea correcciones y pantallas de frontend que no dependan de servicios; sí bloquea backend, cuentas/persistencia, resultados comparables y lanzamiento con datos de estudiantes.

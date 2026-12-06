@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { LearningFlow } from './components/LearningFlow';
+import { ProgressPage } from './components/ProgressPage';
 import { AppLink } from './components/AppLink';
 import { Icon } from './components/Icon';
 import { ProvisionalPage } from './components/ProvisionalPage';
 import { Sidebar } from './components/Sidebar';
 import { ThemeToggle, type Theme } from './components/ThemeToggle';
 import { appRoutes, mobileRouteIds, routeFromPath } from './navigation/routes';
+import { emptyLearningSession, markActivitySubmitted, markClassCompleted, markLessonStarted, type LearningSessionState } from './data/progress';
 
 function getInitialTheme(): Theme {
   if (typeof window === 'undefined') return 'dark';
@@ -23,7 +25,18 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pathname, setPathname] = useState(() => window.location.pathname);
+  const [learningSession, setLearningSession] = useState<LearningSessionState>(emptyLearningSession);
   const route = routeFromPath(pathname);
+
+  const handleLessonStarted = useCallback((lessonId: string) => {
+    setLearningSession((current) => markLessonStarted(current, lessonId));
+  }, []);
+  const handleLessonCompleted = useCallback((lessonId: string) => {
+    setLearningSession((current) => markClassCompleted(current, lessonId));
+  }, []);
+  const handleActivityCompleted = useCallback(() => {
+    setLearningSession(markActivitySubmitted);
+  }, []);
 
   function navigate(path: string) {
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
@@ -96,8 +109,9 @@ export default function App() {
         </header>
 
         {route?.kind === 'dashboard' && <Dashboard studentName="Estudiante" />}
-        {route?.kind === 'learning' && <LearningFlow route={route} onNavigate={navigate} />}
-        {route?.kind === 'provisional' && <ProvisionalPage route={route} onNavigate={navigate} />}
+        {route?.kind === 'learning' && <LearningFlow route={route} onNavigate={navigate} learningSession={learningSession} onLessonStarted={handleLessonStarted} onLessonCompleted={handleLessonCompleted} onActivityCompleted={handleActivityCompleted} />}
+        {route?.id === 'progress' && <ProgressPage learningSession={learningSession} onNavigate={navigate} />}
+        {route?.kind === 'provisional' && route.id !== 'progress' && <ProvisionalPage route={route} onNavigate={navigate} />}
         {!route && (
           <main className="dashboard-content provisional-page" id="main-content">
             <div className="page-heading"><div><p className="eyebrow">DESPEGA</p><h1>Página no encontrada</h1></div></div>

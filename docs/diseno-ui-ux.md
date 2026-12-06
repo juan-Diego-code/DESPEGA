@@ -221,12 +221,12 @@ Cada clase ofrece las dos experiencias y estados ya definidos en “Clase educat
 - Reflow a 320 CSS px, zoom 200%, orientación vertical y movimiento reducido. No autoplay ni temporizador animado/febril.
 - Revisar redacción, contraste de cada estado (hover, disabled, selected, error), tema claro/oscuro y contenido de prueba antes de implementar.
 
-## Pendientes de diseño antes de implementación
+## Pendientes de diseño antes de ampliar el frontend y publicar
 
 1. La referencia disponible es `docs/referencias/dashboard-despega.jpeg`; alinear el nombre/enlace a esa extensión si se normaliza el inventario de referencias. La ruta `.png` mencionada originalmente no existe.
 2. Confirmar fuente, año, licencia y comparabilidad para la referencia nacional. Sin esa verificación, diseñar y mostrar el estado “no disponible”.
 3. Definir metodología/versionado de estimación DESPEGA. Hasta entonces, ocultar cifra y progreso numérico hacia la meta.
 4. Resolver método gratuito y recuperable de autenticación y aprobación de privacidad de menores; no se especifica proveedor ni método visual definitivo hasta cerrar esas decisiones.
 5. Seleccionar umbrales de muestra para advertencias de suficiencia con revisión educativa; no codificar un umbral arbitrario como hecho psicométrico.
-6. Probar wireframes con estudiantes/docentes y revisar accesibilidad antes de convertirlos en componentes. Esta especificación no autoriza la implementación.
-7. Resolver los criterios de finalización/desbloqueo, reintentos, persistencia de simulacros invitados, blueprint/tiempos y reglas de agregación listados en [decisiones pendientes](decisiones-pendientes.md) antes de construir la experiencia educativa.
+6. Probar wireframes con estudiantes/docentes y completar revisión de accesibilidad. El dashboard y un recorrido piloto de Aprender/Mi progreso ya están implementados por fases; consulta el estado exacto en [README](../README.md). Esta especificación no aprueba por sí sola todo el alcance restante.
+7. Resolver los criterios de finalización/desbloqueo, reintentos, persistencia de simulacros invitados, blueprint/tiempos y reglas de agregación listados en [decisiones pendientes](decisiones-pendientes.md) antes de generalizar la experiencia a producción, conectar servicios o publicar.

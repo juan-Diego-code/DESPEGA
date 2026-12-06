@@ -1,12 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { canStartActivity, gradeActivity, learningPilot, type ActivityResult, type PilotLesson } from '../data/learningPilot';
 import type { LearningPage, LearningRoute } from '../navigation/routes';
+import type { LearningSessionState } from '../data/progress';
 import { AppLink } from './AppLink';
 import { Icon } from './Icon';
 
 type LearningFlowProps = {
   route: LearningRoute;
   onNavigate: (path: string) => void;
+  learningSession: LearningSessionState;
+  onLessonStarted: (lessonId: string) => void;
+  onLessonCompleted: (lessonId: string) => void;
+  onActivityCompleted: () => void;
 };
 
 const competencyPath = '/aprender/matematicas/interpretacion-y-representacion';
@@ -32,12 +37,16 @@ function Heading({ eyebrow, title, description, page, lesson, onNavigate }: {
   return <><Breadcrumbs page={page} lesson={lesson} onNavigate={onNavigate} /><div className="page-heading learning-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="learning-lede">{description}</p></div><span className="demo-badge"><span />Contenido de demostración</span></div></>;
 }
 
-export function LearningFlow({ route, onNavigate }: LearningFlowProps) {
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
+export function LearningFlow({ route, onNavigate, learningSession, onLessonStarted, onLessonCompleted, onActivityCompleted }: LearningFlowProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [latestResult, setLatestResult] = useState<{ lessonId: string; result: ActivityResult } | null>(null);
   const lesson = learningPilot.lessons.find(({ id }) => id === route.classId);
   const page = route.page;
+  const completedIds = learningSession.completedLessonIds;
+
+  useEffect(() => {
+    if (lesson && page === 'lesson') onLessonStarted(lesson.id);
+  }, [lesson?.id, page, onLessonStarted]);
 
   const main = (() => {
     if (page === 'areas') return (
@@ -71,7 +80,7 @@ export function LearningFlow({ route, onNavigate }: LearningFlowProps) {
     if (page === 'lesson') return (
       <>
         <Heading eyebrow={`${learningPilot.area} · ${learningPilot.competency}`} title={lesson.title} description={lesson.summary} page={page} lesson={lesson} onNavigate={onNavigate} />
-        <div className="lesson-layout"><aside className="panel lesson-outline"><h2>En esta clase</h2><ol>{lesson.sections.map((section, index) => <li key={section.id}><a href={`#${section.id}`}>{index + 1}. {section.title}</a></li>)}</ol><p>Lectura de demostración · sin tiempo límite</p></aside><div className="lesson-content">{lesson.sections.map((section, index) => <section className="panel lesson-section" id={section.id} key={section.id}><p className="eyebrow">PARTE {index + 1}</p><h2>{section.title}</h2><p>{section.body}</p>{section.example && <div className="lesson-example"><strong>Ejemplo</strong><p>{section.example}</p></div>}{section.takeaway && <p className="lesson-takeaway"><Icon name="spark" />{section.takeaway}</p>}</section>)}<div className="lesson-completion"><p>Al terminar la lectura, puedes desbloquear la actividad de esta clase.</p><button className="button button--primary" type="button" onClick={() => { setCompletedIds((ids) => ids.includes(lesson.id) ? ids : [...ids, lesson.id]); onNavigate(activityPath(lesson.id)); }}>Terminar clase y continuar<Icon name="arrow" /></button></div></div></div>
+        <div className="lesson-layout"><aside className="panel lesson-outline"><h2>En esta clase</h2><ol>{lesson.sections.map((section, index) => <li key={section.id}><a href={`#${section.id}`}>{index + 1}. {section.title}</a></li>)}</ol><p>Lectura de demostración · sin tiempo límite</p></aside><div className="lesson-content">{lesson.sections.map((section, index) => <section className="panel lesson-section" id={section.id} key={section.id}><p className="eyebrow">PARTE {index + 1}</p><h2>{section.title}</h2><p>{section.body}</p>{section.example && <div className="lesson-example"><strong>Ejemplo</strong><p>{section.example}</p></div>}{section.takeaway && <p className="lesson-takeaway"><Icon name="spark" />{section.takeaway}</p>}</section>)}<div className="lesson-completion"><p>Al terminar la lectura, puedes desbloquear la actividad de esta clase.</p><button className="button button--primary" type="button" onClick={() => { onLessonCompleted(lesson.id); onNavigate(activityPath(lesson.id)); }}>Terminar clase y continuar<Icon name="arrow" /></button></div></div></div>
       </>
     );
 
@@ -81,7 +90,7 @@ export function LearningFlow({ route, onNavigate }: LearningFlowProps) {
       return <>
         <Heading eyebrow={`${learningPilot.area} · ${lesson.title}`} title="Demuestra lo aprendido" description="Responde las preguntas. Verás la revisión y las explicaciones al finalizar toda la actividad." page={page} lesson={lesson} onNavigate={onNavigate} />
         <div className="activity-intro"><span className="demo-badge"><span />Actividad original de demostración</span><span>{lesson.activity.questions.length} preguntas · sin límite de tiempo</span></div>
-        <form className="activity-form" onSubmit={(event) => { event.preventDefault(); const result = gradeActivity(lesson.activity, answers); setLatestResult({ lessonId: lesson.id, result }); setAnswers({}); onNavigate(resultPath(lesson.id)); }}>
+        <form className="activity-form" onSubmit={(event) => { event.preventDefault(); const result = gradeActivity(lesson.activity, answers); setLatestResult({ lessonId: lesson.id, result }); onActivityCompleted(); setAnswers({}); onNavigate(resultPath(lesson.id)); }}>
           {lesson.activity.questions.map((item, index) => <fieldset className="panel activity-question" key={item.id}><legend><span>Pregunta {index + 1} de {lesson.activity.questions.length}</span>{item.prompt}</legend><div className="activity-options">{item.options.map((option) => <label className={`activity-option${answers[item.id] === option.id ? ' activity-option--selected' : ''}`} key={option.id}><input type="radio" name={item.id} value={option.id} checked={answers[item.id] === option.id} onChange={() => setAnswers((current) => ({ ...current, [item.id]: option.id }))} /><span className="activity-option__marker" aria-hidden="true" /><span>{option.text}</span></label>)}</div></fieldset>)}
           <div className="activity-submit"><p>La retroalimentación aparecerá cuando entregues la actividad.</p><button className="button button--primary" type="submit">Finalizar y ver resultados<Icon name="arrow" /></button></div>
         </form>

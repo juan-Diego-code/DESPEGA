@@ -1,6 +1,16 @@
 # Roadmap de desarrollo
 
-Hoja de ruta recomendada, dependiente de aprobación de las decisiones abiertas en [decisiones pendientes](decisiones-pendientes.md). Es deliberadamente por etapas; no son fechas comprometidas.
+Hoja de ruta recomendada; no contiene fechas comprometidas. Las decisiones abiertas de [decisiones pendientes](decisiones-pendientes.md) condicionan las funciones que dependen de ellas (sobre todo persistencia, cuentas y publicación), pero no invalidan las fases de frontend ya autorizadas.
+
+## Estado comprobado al 6 de diciembre de 2026
+
+- **Etapa 1 — Investigación:** documentada. Revalidar estructura oficial del examen, licencias y cuotas de proveedores antes de implementar simulacros o contratar servicios.
+- **Etapas 2–3 — Requisitos y arquitectura:** especificaciones documentadas, aún sin aprobación integral de privacidad, autenticación, calificación, comparabilidad, backup y operación. Arquitectura y modelo son propuestas; no hay backend, Supabase ni PostgreSQL configurados.
+- **Etapa 4 — Diseño:** guía UI/UX documentada. Shell, temas, dashboard y responsive están parcialmente implementados; no todas las pantallas especificadas existen.
+- **Etapa 5 — MVP:** en curso, no terminada. El frontend actual contiene dashboard con datos ficticios, piloto de Aprender para una competencia de Matemáticas y Mi progreso con datos de aprendizaje de sesión/estados vacíos. Simulacros, diagnóstico y el resto del currículo siguen provisionales o pendientes. Navegación de escritorio y móvil aún difiere de la decisión aprobada; alinear antes de marcarla completa.
+- **Etapas 6–10:** no iniciadas como funcionalidades de producto. No hay módulos V2, validación completa, auditoría de seguridad, despliegue ni promoción.
+
+El estado operativo y los comandos de verificación están resumidos en el [README](../README.md). Revisa `git status` y conserva los cambios locales antes de retomar.
 
 | Etapa | Trabajo y entregable de salida | Criterio para avanzar |
 |---|---|---|

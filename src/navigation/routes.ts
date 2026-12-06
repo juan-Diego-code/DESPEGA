@@ -44,7 +44,7 @@ export const appRoutes: AppRoute[] = [
     includes: ['Simulacros completos y por área', 'Resultados detallados al finalizar'],
   },
   {
-    id: 'progress', path: '/progreso', label: 'Progreso', icon: 'progress', kind: 'provisional',
+    id: 'progress', path: '/progreso', label: 'Mi progreso', icon: 'progress', kind: 'provisional',
     description: 'Consulta el desempeño por área y la evolución de los resultados guardados.',
     includes: ['Estadísticas con porcentajes y denominadores', 'Historial de resultados y evolución'],
   },

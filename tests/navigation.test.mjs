@@ -8,7 +8,7 @@ test('all main sections resolve to their own route and keep one canonical label'
     ['diagnosis', '/diagnostico', 'Diagnóstico'],
     ['learn', '/aprender', 'Aprender'],
     ['simulations', '/simulacros', 'Simulacros'],
-    ['progress', '/progreso', 'Progreso'],
+    ['progress', '/progreso', 'Mi progreso'],
     ['goal', '/meta', 'Mi meta'],
     ['profile', '/perfil', 'Perfil y configuración'],
   ];
@@ -21,7 +21,7 @@ test('the mobile quick navigation contains the five matching primary section IDs
   assert.deepEqual(mobileRouteIds, ['home', 'diagnosis', 'learn', 'simulations', 'progress']);
   assert.deepEqual(
     mobileRouteIds.map((id) => appRoutes.find((route) => route.id === id)?.label),
-    ['Inicio', 'Diagnóstico', 'Aprender', 'Simulacros', 'Progreso'],
+    ['Inicio', 'Diagnóstico', 'Aprender', 'Simulacros', 'Mi progreso'],
   );
 });
 
