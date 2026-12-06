@@ -1,0 +1,50 @@
+{
+  "brand_mark": {
+    "concept": "Estudio, progreso académico y superación para preparación de exámenes (Saber 11 / ICFES)",
+    "style": "Vector geométrico plano, limpio y minimalista, estilo diseño editorial/suizo sin degradados ni efectos 3D",
+    "composition": {
+      "format": "1:1",
+      "alignment": "Centrado",
+      "background": {
+        "type": "Sólido",
+        "tone": "Blanco hueso / gris muy claro",
+        "approximate_hex": "#F4F4F3"
+      },
+      "text_present": false
+    },
+    "visual_elements": [
+      {
+        "element": "Libro abierto estilizado",
+        "role": "Base estructural que representa el estudio y el conocimiento",
+        "details": "Dividido simétricamente en dos mitades con bordes limpios y separaciones blancas que delimitan las páginas y el lomo"
+      },
+      {
+        "element": "Flecha ascendente en zigzag",
+        "role": "Trayectoria de crecimiento, avance y despegue hacia una meta",
+        "details": "Atraviesa diagonalmente de abajo-izquierda hacia arriba-derecha con un quiebre central antes de apuntar hacia arriba a la derecha"
+      },
+      {
+        "element": "Bloques geométricos de color en las páginas",
+        "role": "Acentos visuales que equilibran la composición y dan jerarquía"
+      }
+    ],
+    "color_palette": {
+      "midnight_blue": {
+        "role": "Trazo principal de la flecha ascendente, lomo/borde inferior izquierdo y punta de flecha",
+        "approximate_hex": "#0B132B"
+      },
+      "slate_cobalt_blue": {
+        "role": "Relleno de la página superior izquierda",
+        "approximate_hex": "#33415C"
+      },
+      "electric_cyan": {
+        "role": "Relleno de la página superior derecha y segmento inferior central",
+        "approximate_hex": "#00F5D4"
+      },
+      "propulsion_orange": {
+        "role": "Relleno de la sección inferior derecha",
+        "approximate_hex": "#FF5400"
+      }
+    }
+  }
+}

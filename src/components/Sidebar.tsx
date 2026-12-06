@@ -1,4 +1,4 @@
-import { appRoutes, type RouteId } from '../navigation/routes';
+import { appRoutes, navigationRouteIds, type RouteId } from '../navigation/routes';
 import { AppLink } from './AppLink';
 import { Icon } from './Icon';
 
@@ -10,6 +10,27 @@ type SidebarProps = {
 };
 
 export function Sidebar({ isOpen, onClose, activeRouteId, onNavigate }: SidebarProps) {
+  function renderNavigationItem(id: RouteId) {
+    const route = appRoutes.find((candidate) => candidate.id === id);
+    if (!route) return null;
+    const { label, icon, path } = route;
+    const active = activeRouteId === id;
+
+    return (
+      <AppLink
+        className={`nav-item${active ? ' nav-item--active' : ''}`}
+        to={path}
+        onNavigate={onNavigate}
+        onClick={onClose}
+        key={id}
+        aria-current={active ? 'page' : undefined}
+      >
+        <Icon name={icon} className="nav-item__icon" />
+        <span>{label}</span>
+      </AppLink>
+    );
+  }
+
   return (
     <>
       {isOpen && (
@@ -25,33 +46,20 @@ export function Sidebar({ isOpen, onClose, activeRouteId, onNavigate }: SidebarP
           <Icon name="close" />
           <span>Cerrar menú</span>
         </button>
-        <AppLink className="brand" to="/" onNavigate={onNavigate} onClick={onClose} aria-label="DESPEGA, ir a Inicio">
-          <span className="brand__orbit" aria-hidden="true">
-            <span />
-          </span>
+        <AppLink className="brand" to="/inicio" onNavigate={onNavigate} onClick={onClose} aria-label="DESPEGA, ir a Inicio">
+          <img className="brand__logo" src="/brand/despega-logo.svg" alt="" aria-hidden="true" />
           <span className="brand__copy">
             <span className="brand__name">DESPEGA</span>
           </span>
         </AppLink>
 
         <nav className="sidebar__nav" aria-label="Navegación principal">
-          {appRoutes.map(({ id, label, icon, path }) => {
-            const active = activeRouteId === id;
-            return (
-              <AppLink
-                className={`nav-item${active ? ' nav-item--active' : ''}`}
-                to={path}
-                onNavigate={onNavigate}
-                onClick={onClose}
-                key={id}
-                aria-current={active ? 'page' : undefined}
-              >
-                <Icon name={icon} className="nav-item__icon" />
-                <span>{label}</span>
-              </AppLink>
-            );
-          })}
+          {navigationRouteIds.map(renderNavigationItem)}
         </nav>
+
+        <AppLink className="sidebar__legal-link" to="/legal" onNavigate={onNavigate} onClick={onClose} aria-current={activeRouteId === 'legal' ? 'page' : undefined}>
+          Privacidad y condiciones
+        </AppLink>
 
         <div className="sidebar__footer">
           <span className="sidebar__avatar" aria-hidden="true">D</span>

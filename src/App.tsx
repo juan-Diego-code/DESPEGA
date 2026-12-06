@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { LearningFlow } from './components/LearningFlow';
+import { LegalPage } from './components/LegalPage';
+import { AccessPage, CreditsPage, LandingPage } from './components/PublicPages';
 import { ProgressPage } from './components/ProgressPage';
 import { AppLink } from './components/AppLink';
 import { Icon } from './components/Icon';
@@ -24,7 +26,7 @@ function getInitialTheme(): Theme {
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [pathname, setPathname] = useState(() => window.location.pathname);
+  const [pathname, setPathname] = useState(() => `${window.location.pathname}${window.location.search}`);
   const [learningSession, setLearningSession] = useState<LearningSessionState>(emptyLearningSession);
   const route = routeFromPath(pathname);
 
@@ -39,7 +41,8 @@ export default function App() {
   }, []);
 
   function navigate(path: string) {
-    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+    const currentLocation = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (currentLocation !== path) window.history.pushState(null, '', path);
     setPathname(path);
     setMenuOpen(false);
     window.scrollTo(0, 0);
@@ -47,7 +50,7 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      setPathname(window.location.pathname);
+      setPathname(`${window.location.pathname}${window.location.search}`);
       setMenuOpen(false);
     };
     window.addEventListener('popstate', handlePopState);
@@ -76,6 +79,20 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [menuOpen]);
 
+  const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark');
+
+  if (route?.kind === 'landing') {
+    return <LandingPage theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />;
+  }
+
+  if (route?.kind === 'access') {
+    return <AccessPage mode={route.mode} theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />;
+  }
+
+  if (route?.kind === 'credits') {
+    return <CreditsPage theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />;
+  }
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Saltar al contenido principal</a>
@@ -103,7 +120,7 @@ export default function App() {
             <span className="topbar__demo-label"><span />Demostración</span>
             <ThemeToggle
               theme={theme}
-              onToggle={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+              onToggle={toggleTheme}
             />
           </div>
         </header>
@@ -111,13 +128,14 @@ export default function App() {
         {route?.kind === 'dashboard' && <Dashboard studentName="Estudiante" />}
         {route?.kind === 'learning' && <LearningFlow route={route} onNavigate={navigate} learningSession={learningSession} onLessonStarted={handleLessonStarted} onLessonCompleted={handleLessonCompleted} onActivityCompleted={handleActivityCompleted} />}
         {route?.id === 'progress' && <ProgressPage learningSession={learningSession} onNavigate={navigate} />}
+        {route?.kind === 'legal' && <LegalPage />}
         {route?.kind === 'provisional' && route.id !== 'progress' && <ProvisionalPage route={route} onNavigate={navigate} />}
         {!route && (
           <main className="dashboard-content provisional-page" id="main-content">
             <div className="page-heading"><div><p className="eyebrow">DESPEGA</p><h1>Página no encontrada</h1></div></div>
             <section className="panel provisional-card">
               <p>La dirección que abriste no corresponde a una sección disponible.</p>
-              <AppLink className="button button--secondary provisional-card__home" to="/" onNavigate={navigate}>
+              <AppLink className="button button--secondary provisional-card__home" to="/inicio" onNavigate={navigate}>
                 <Icon name="home" />Volver a Inicio
               </AppLink>
             </section>
@@ -125,7 +143,7 @@ export default function App() {
         )}
       </div>
 
-      <nav className="mobile-nav" aria-label="Navegación rápida">
+      <nav className="mobile-nav" aria-label="Navegación principal">
         {mobileRouteIds.map((id) => {
           const item = appRoutes.find((candidate) => candidate.id === id);
           if (!item) return null;

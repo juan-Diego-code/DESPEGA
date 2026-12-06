@@ -1,6 +1,7 @@
 import type { IconName } from '../components/Icon';
+import { findSyllabusArea } from '../data/syllabus.ts';
 
-export type RouteId = 'home' | 'diagnosis' | 'learn' | 'simulations' | 'progress' | 'goal' | 'profile';
+export type RouteId = 'landing' | 'access' | 'home' | 'diagnosis' | 'learn' | 'simulations' | 'progress' | 'goal' | 'profile' | 'legal' | 'credits';
 
 type RouteBase = {
   id: RouteId;
@@ -9,34 +10,43 @@ type RouteBase = {
   icon: IconName;
 };
 
+type LandingRoute = RouteBase & { id: 'landing'; kind: 'landing' };
+type AccessRoute = RouteBase & { id: 'access'; kind: 'access'; mode: 'register' | 'login' };
 type MainRoute = RouteBase & { id: 'home'; kind: 'dashboard' };
 export type ProvisionalRoute = RouteBase & {
-  id: Exclude<RouteId, 'home' | 'learn'>;
+  id: Exclude<RouteId, 'landing' | 'access' | 'home' | 'learn' | 'legal' | 'credits'>;
   kind: 'provisional';
   description: string;
   includes: string[];
 };
 
-export type LearningPage = 'areas' | 'competencies' | 'classes' | 'lesson' | 'activity' | 'results';
+export type LearningPage = 'areas' | 'modules' | 'topics' | 'classes' | 'lesson' | 'activity' | 'results';
 export type LearningRoute = RouteBase & {
   id: 'learn';
   kind: 'learning';
   page: LearningPage;
+  areaSlug?: string;
+  moduleNumber?: number;
+  topicNumber?: number;
   classId?: string;
   attemptId?: string;
 };
 
-export type AppRoute = MainRoute | ProvisionalRoute | LearningRoute;
+export type LegalRoute = RouteBase & { id: 'legal'; kind: 'legal' };
+export type CreditsRoute = RouteBase & { id: 'credits'; kind: 'credits' };
+export type AppRoute = LandingRoute | AccessRoute | MainRoute | ProvisionalRoute | LearningRoute | LegalRoute | CreditsRoute;
 
 export const appRoutes: AppRoute[] = [
-  { id: 'home', path: '/', label: 'Inicio', icon: 'home', kind: 'dashboard' },
+  { id: 'landing', path: '/', label: 'Presentación', icon: 'home', kind: 'landing' },
+  { id: 'access', path: '/acceso', label: 'Acceso', icon: 'user', kind: 'access', mode: 'register' },
+  { id: 'home', path: '/inicio', label: 'Inicio', icon: 'home', kind: 'dashboard' },
   {
     id: 'diagnosis', path: '/diagnostico', label: 'Diagnóstico', icon: 'diagnostic', kind: 'provisional',
     description: 'Una evaluación inicial orientativa en las cinco áreas de Saber 11.',
     includes: ['Realización sin crear una cuenta', 'Fortalezas y dificultades generales'],
   },
   {
-    id: 'learn', path: '/aprender', label: 'Aprender', icon: 'book', kind: 'learning', page: 'areas',
+    id: 'learn', path: '/aprender', label: 'Clases', icon: 'book', kind: 'learning', page: 'areas',
   },
   {
     id: 'simulations', path: '/simulacros', label: 'Simulacros', icon: 'simulation', kind: 'provisional',
@@ -54,35 +64,71 @@ export const appRoutes: AppRoute[] = [
     includes: ['Meta personal editable', 'El objetivo no representa una predicción de puntaje'],
   },
   {
-    id: 'profile', path: '/perfil', label: 'Perfil y configuración', icon: 'user', kind: 'provisional',
+    id: 'profile', path: '/perfil', label: 'Mi perfil', icon: 'user', kind: 'provisional',
     description: 'Gestiona la información básica y las preferencias de tu experiencia.',
     includes: ['Perfil e historial asociados a una cuenta', 'Opciones de configuración pendientes'],
   },
+  { id: 'legal', path: '/legal', label: 'Privacidad y condiciones', icon: 'book', kind: 'legal' },
+  { id: 'credits', path: '/creditos', label: 'Créditos', icon: 'user', kind: 'credits' },
 ];
 
-export const mobileRouteIds: RouteId[] = ['home', 'diagnosis', 'learn', 'simulations', 'progress'];
+export const navigationRouteIds: RouteId[] = ['home', 'learn', 'simulations', 'progress', 'profile'];
+export const mobileRouteIds = navigationRouteIds;
 
-export function routeFromPath(pathname: string): AppRoute | null {
-  const exactRoute = appRoutes.find(({ path }) => path === pathname);
+export function routeFromPath(location: string): AppRoute | null {
+  const [pathname, search = ''] = location.split('?');
+  const cleanPath = pathname.split('#')[0] || '/';
+
+  if (cleanPath === '/acceso') {
+    const mode = new URLSearchParams(search.split('#')[0]).get('mode') === 'login' ? 'login' : 'register';
+    const route = appRoutes.find((candidate): candidate is AccessRoute => candidate.id === 'access')!;
+    return { ...route, mode, label: mode === 'login' ? 'Iniciar sesión' : 'Registrarme' };
+  }
+
+  const exactRoute = appRoutes.find(({ path }) => path === cleanPath);
   if (exactRoute) return exactRoute;
 
-  const routes: Array<{ pattern: RegExp; page: LearningPage; label: string; classGroup: number; attempt?: boolean }> = [
-    { pattern: /^\/aprender\/matematicas$/, page: 'competencies', label: 'Matemáticas', classGroup: 0 },
-    { pattern: /^\/aprender\/matematicas\/interpretacion-y-representacion$/, page: 'classes', label: 'Interpretación y representación', classGroup: 0 },
-    { pattern: /^\/clases\/([a-z0-9-]+)$/, page: 'lesson', label: 'Aprende', classGroup: 1 },
-    { pattern: /^\/clases\/([a-z0-9-]+)\/demuestra$/, page: 'activity', label: 'Demuestra lo aprendido', classGroup: 1 },
-    { pattern: /^\/resultados\/([a-z0-9-]+)$/, page: 'results', label: 'Resultados', classGroup: 1, attempt: true },
+  const learningRoute = appRoutes.find((route): route is LearningRoute => route.id === 'learn')!;
+  const legacyPilotPath = '/aprender/matematicas/interpretacion-y-representacion';
+  if (pathname === legacyPilotPath) {
+    const area = findSyllabusArea('matematicas')!;
+    const module = area.modules[1];
+    const topic = module.topics[0];
+    return { ...learningRoute, path: pathname, label: topic.title, page: 'classes', areaSlug: area.slug, moduleNumber: module.number, topicNumber: topic.number };
+  }
+
+  const catalogMatch = pathname.match(/^\/aprender\/([a-z-]+)(?:\/modulo-(\d+)(?:\/tema-(\d+))?)?$/);
+  if (catalogMatch) {
+    const [, areaSlug, moduleValue, topicValue] = catalogMatch;
+    const area = findSyllabusArea(areaSlug);
+    if (!area) return null;
+    if (!moduleValue) return { ...learningRoute, path: pathname, label: area.title, page: 'modules', areaSlug };
+
+    const moduleNumber = Number(moduleValue);
+    const module = area.modules.find((item) => item.number === moduleNumber);
+    if (!module) return null;
+    if (!topicValue) return { ...learningRoute, path: pathname, label: module.title, page: 'topics', areaSlug, moduleNumber };
+
+    const topicNumber = Number(topicValue);
+    const topic = module.topics.find((item) => item.number === topicNumber);
+    if (!topic) return null;
+    return { ...learningRoute, path: pathname, label: topic.title, page: 'classes', areaSlug, moduleNumber, topicNumber };
+  }
+
+  const lessonRoutes: Array<{ pattern: RegExp; page: LearningPage; label: string; attempt?: boolean }> = [
+    { pattern: /^\/clases\/([a-z0-9-]+)$/, page: 'lesson', label: 'Aprende' },
+    { pattern: /^\/clases\/([a-z0-9-]+)\/demuestra$/, page: 'activity', label: 'Demuestra lo aprendido' },
+    { pattern: /^\/resultados\/([a-z0-9-]+)$/, page: 'results', label: 'Resultados', attempt: true },
   ];
-  for (const candidate of routes) {
+  for (const candidate of lessonRoutes) {
     const match = pathname.match(candidate.pattern);
     if (!match) continue;
-    const learningRoute = appRoutes.find((route): route is LearningRoute => route.id === 'learn')!;
     return {
       ...learningRoute,
       path: pathname,
       label: candidate.label,
       page: candidate.page,
-      ...(candidate.classGroup === 1 ? { classId: match[1] } : {}),
+      classId: match[1],
       ...(candidate.attempt ? { attemptId: match[1] } : {}),
     };
   }

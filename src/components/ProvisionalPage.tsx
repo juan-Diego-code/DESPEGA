@@ -26,7 +26,7 @@ export function ProvisionalPage({ route, onNavigate }: ProvisionalPageProps) {
           {route.includes.map((item) => <li key={item}>{item}</li>)}
         </ul>
         <p className="panel__note">Esta pantalla es informativa. Sus funciones todavía no están disponibles.</p>
-        <AppLink className="button button--secondary provisional-card__home" to="/" onNavigate={onNavigate}>
+        <AppLink className="button button--secondary provisional-card__home" to="/inicio" onNavigate={onNavigate}>
           <Icon name="home" />
           Volver a Inicio
         </AppLink>

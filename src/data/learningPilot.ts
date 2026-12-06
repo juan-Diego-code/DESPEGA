@@ -71,6 +71,7 @@ export const learningPilot = {
   dataLabel: 'Contenido original de demostración; no es material oficial del ICFES.',
   area: 'Matemáticas',
   competency: 'Interpretación y representación',
+  syllabusLocation: { areaSlug: 'matematicas', moduleNumber: 2, topicNumber: 1 },
   lessons: [
     {
       id: 'leer-tablas',
@@ -101,7 +102,13 @@ export const learningPilot = {
       },
     },
   ],
-} satisfies { dataLabel: string; area: string; competency: string; lessons: PilotLesson[] };
+} satisfies {
+  dataLabel: string;
+  area: string;
+  competency: string;
+  syllabusLocation: { areaSlug: string; moduleNumber: number; topicNumber: number };
+  lessons: PilotLesson[];
+};
 
 export function canStartActivity(lessonId: string, completedLessonIds: string[]): boolean {
   return learningPilot.lessons.some((lesson) => lesson.id === lessonId)
