@@ -7,6 +7,8 @@ DESPEGA es una plataforma independiente y gratuita en sus herramientas educativa
 - `docs/arquitectura-propuesta.md`: arquitectura y reglas funcionales. Es propuesta, no servicios desplegados.
 - `docs/diseno-ui-ux.md`: identidad visual y comportamiento de pantallas.
 - `docs/modelo-base-datos.md`: modelo conceptual, no SQL ni base existente.
+- `docs/database/`: propuesta Supabase para revisión; no contiene migraciones ni significa que exista una conexión.
+- Fuente relacional vigente: `docs/database/modelo-relacional.md`. `docs/modelo-base-datos.md` es histórico reemplazado; no diseñar SQL desde ese archivo.
 - `docs/decisiones-pendientes.md`: propuestas, decisiones cerradas y bloqueos.
 - `docs/roadmap-desarrollo.md`: avance y siguiente etapa.
 - `research/fuentes-icfes.md`: alineación académica, licencias y política editorial.
@@ -16,8 +18,8 @@ No dupliques documentación si basta enlazar la fuente de verdad. Cuando el cód
 ## Decisiones que no se deben cambiar arbitrariamente
 
 - Marca **DESPEGA**, descriptor “Plataforma de preparación Saber 11”, eslogan “Tu próximo logro comienza aquí” y paleta Órbita: `#0B132B`, `#1C2541`, `#00F5D4`, `#FF5400`, `#F8FAFC`.
-- Mantener la navegación prevista: Aprender, Mi progreso y Simulacros; Inicio y Perfil como accesos auxiliares. No añadir “Práctica libre”. Aprende y Demuestra lo aprendido son experiencias asociadas a cada clase, no apartados independientes.
-- Cada competencia contiene varias clases; cada clase tiene su propia evaluación, desbloqueada al completar esa clase. Actividad y simulacro son tipos distintos. En ambos, revelar retroalimentación solo al final del intento.
+- La navegación visible actualmente es Inicio, Clases, Simulacros, Mi progreso y Mi perfil. Clases agrupa el aprendizaje; Aprende y Demuestra lo aprendido son experiencias asociadas a cada clase. No añadir “Práctica libre”.
+- El catálogo se organiza área → módulo → tema → clases; cada clase tiene su evaluación propia, desbloqueada al completar esa clase. Competencias/evidencias son una taxonomía relacionada. Actividad y simulacro son tipos distintos; revelar retroalimentación solo al final del intento.
 - Simulacros son opcionales y tienen modalidades por área, múltiples (2–5 áreas) y completo. No inventar cantidades oficiales, conversiones o comparaciones.
 - No convertir porcentajes de actividad a puntajes Saber 11. Separar resultado formativo, estimación DESPEGA y resultado oficial ICFES. Un promedio nacional exige fuente, año, población, escala y comparabilidad verificables.
 - Crear contenido educativo original; no copiar preguntas, textos ni gráficos protegidos del ICFES o de otras plataformas.
@@ -30,7 +32,7 @@ No dupliques documentación si basta enlazar la fuente de verdad. Cuando el cód
 
 Frontend actual: React + TypeScript + Vite. No hay router externo: `src/navigation/routes.ts` usa rutas propias. Código en `src/components/`, datos de demostración y reglas locales en `src/data/`; pruebas en `tests/`. Usa los componentes, tokens y temas claro/oscuro existentes; no rehagas el dashboard ni el flujo de Aprender sin necesidad directa.
 
-No hay Supabase, backend, PostgreSQL, Auth, persistencia remota ni despliegue configurados. El modelo de `docs/modelo-base-datos.md` no autoriza crear tablas. No exponer secretos ni claves administrativas en el frontend. Los datos locales/de demostración no son persistentes ni resultados reales.
+El propietario informa que existe un proyecto remoto Supabase. Una inspección de solo lectura confirmó el proyecto y documentó `public.rls_auto_enable()` y el event trigger `ensure_rls`; el estado está en `docs/database/auditoria-supabase.md`. No hay conexión/configuración local, backend integrado, Auth, persistencia remota ni despliegue configurados. Los modelos en `docs/modelo-base-datos.md` y `docs/database/` no autorizan crear tablas; no iniciar tablas ni migraciones antes de aprobar los pendientes de seguridad. No exponer secretos ni claves administrativas en el frontend. Los datos locales/de demostración no son persistentes ni resultados reales.
 
 Antes de cambiar: revisar `git status` y el diff relevante; no descartar ni sobrescribir trabajo sin autorización. Mantener TypeScript estricto, accesibilidad, responsive, ambos temas y estados vacíos/error. Evitar dependencias nuevas y lecturas de archivos no relacionados. Para ahorrar tokens, reutilizar hallazgos documentados, leer solo secciones pertinentes y no repetir investigación vigente sin motivo. Añadir o ejecutar verificaciones adecuadas al alcance solicitado usando los scripts existentes y reportar resultados reales; no afirmar que una prueba se ejecutó sin hacerlo.
 
@@ -48,6 +50,6 @@ No ejecutes pruebas activas de seguridad sobre Skora ni otros sistemas de tercer
 
 ## Estado del frontend al 6 de diciembre de 2026
 
-Hay un shell responsive, temas, dashboard con datos ficticios explícitamente marcados, un piloto de Aprender en una competencia de Matemáticas y una pantalla Mi progreso con contadores temporales de aprendizaje y vacíos de simulacros. La implementación actual está en cambios locales sin commit: revisar Git antes de seguir.
+Hay un shell responsive, temas, dashboard con datos ficticios explícitamente marcados, catálogo de 5 áreas/18 módulos/135 temas, piloto de Matemáticas con dos clases y evaluaciones propias, y Mi progreso con contadores de sesión y vacíos de simulacros. También hay landing, acceso demostrativo, legal y créditos. Revisar estado de Git antes de cada tarea y conservar cambios ajenos.
 
-El resto del currículo, diagnóstico funcional, simulacros, autenticación, backend, persistencia, administración y publicación siguen pendientes. La navegación lateral actual todavía no cumple del todo la decisión aprobada; ver estado y siguiente paso en `README.md` y `docs/roadmap-desarrollo.md`. No describas el MVP completo como terminado.
+El resto del currículo, diagnóstico funcional, simulacros reales, autenticación, backend, persistencia, administración y publicación siguen pendientes. No describas el MVP completo como terminado. El diseño de datos está en `docs/database/` y espera revisión; ninguna tabla debe crearse sin aprobación.

@@ -1,4 +1,6 @@
-# Modelo inicial de base de datos
+# Modelo histórico reemplazado: modelo conceptual de base de datos
+
+> **Histórico reemplazado; no usar como fuente de implementación ni como SQL aprobado.** Este bosquejo precede al catálogo actual e incluye decisiones superadas/no aprobadas, en particular `attempts` genérico, sesiones anónimas remotas y relación competencia→clase. La única fuente vigente del esquema propuesto es [`database/modelo-relacional.md`](database/modelo-relacional.md); contexto y diferencias están en [`database/auditoria-diseno.md`](database/auditoria-diseno.md). Se conserva el contenido histórico para trazabilidad.
 
 Modelo relacional conceptual para PostgreSQL. No es una migración; los tipos/constraints se deben validar con el skill de buenas prácticas de Postgres antes de escribir SQL. Todas las fechas se almacenan con zona horaria y se presentan en `America/Bogota`.
 

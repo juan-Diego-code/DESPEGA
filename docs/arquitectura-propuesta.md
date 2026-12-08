@@ -8,7 +8,7 @@ Plataforma web responsive para practicar Saber 11 desde celular o computador. De
 
 ```mermaid
 flowchart LR
-  U[Estudiante: navegador móvil o escritorio] --> CDN[Cloudflare Pages: React + Vite]
+  U[Estudiante: navegador móvil o escritorio] --> CDN[Vercel: React + Vite]
   CDN -->|Auth, catálogo público, lectura/escritura permitida| API[Supabase API]
   API --> AUTH[Supabase Auth]
   API --> DB[(PostgreSQL + RLS)]
@@ -19,19 +19,20 @@ flowchart LR
   CDN --> LOG[Sin analítica externa en MVP]
 ```
 
-El diagrama describe la propuesta, no una configuración creada. Para el MVP: Cloudflare Pages, Supabase Free y PostgreSQL; sin SMTP, Storage, IA, dominio de pago ni analítica externa. El registro persistente depende de resolver un método gratuito con recuperación aceptable.
+El diagrama describe una arquitectura futura, no servicios configurados. El desarrollo continúa localmente; Vercel es el destino previsto para el despliegue final y Supabase/PostgreSQL para datos, sujeto a decisiones y aprobación. Auth, dominio, SMTP, Storage, IA y analítica externa no están habilitados. El plan Hobby de Vercel restringe el uso a proyectos personales/no comerciales; verificar elegibilidad y costo antes de publicar, pues la operación comercial prevista podría requerir un plan pagado. El registro persistente depende además de resolver acceso gratuito y recuperación aceptable.
 
 ## Componentes y límites
 
 ### Cliente web
 
-- React + TypeScript + Vite; navegación lateral con tres secciones funcionales: **Aprender**, **Mi progreso** y **Simulacros**. Inicio y Perfil son accesos auxiliares; Diagnóstico se inicia desde Inicio y administración queda fuera de la navegación estudiantil.
+- React + TypeScript + Vite; navegación visible: **Inicio**, **Clases**, **Simulacros**, **Mi progreso** y **Mi perfil**. Las experiencias de clase están dentro de Clases; Diagnóstico se inicia desde Inicio y administración queda fuera de la navegación estudiantil.
 - Cliente público solo usa clave publicable de Supabase. Nunca incluir `service_role`/secret key en código cliente o variables públicas.
 - Claves y explicaciones por opción permanecen en tablas/esquemas no expuestos. La función entrega preguntas sin clave; las actividades “Demuestra lo aprendido” y los simulacros revelan feedback solo después de entregar la sesión completa.
 - Guardado autosuficiente local de selección mientras navega, con indicador visible de sincronización; al reconectar, subir solo respuestas de usuario autenticado con verificación de propiedad.
 
 ### Backend/datos
 
+- El diseño relacional vigente está en [`database/modelo-relacional.md`](database/modelo-relacional.md); la propuesta sigue sin aprobación para SQL. `docs/modelo-base-datos.md` es histórico reemplazado.
 - PostgreSQL es fuente de verdad para currículo, versiones de ítems, intentos, respuestas, metas y progreso.
 - Auth gestiona identidad/sesión; `profiles` mantiene solo preferencias y datos educativos indispensables. El diagnóstico invitado es temporal en el navegador y no recoge PII; guardar historial/metas requiere cuenta.
 - RLS activa en cada tabla expuesta. Las políticas deben expresar propietario, rol y estado de publicación; “usuario autenticado” por sí solo no concede acceso a todas las filas.
@@ -62,13 +63,13 @@ Roles mínimos: visitante, estudiante autenticado, editor, revisor y administrad
 
 ### Navegación y rutas funcionales propuestas
 
-Orden del menú lateral: **Aprender**, **Mi progreso**, **Simulacros**; Inicio y Perfil permanecen como accesos auxiliares. No hay entradas separadas para Aprende, Demuestra lo aprendido, Meta, Estadísticas, Historial, diagnóstico ni práctica libre. Diagnóstico se inicia desde Inicio. Rutas: `/` (Inicio), `/aprender`, `/aprender/:area`, `/aprender/:area/:competencia`, `/clases/:clase` (experiencia Aprende), `/clases/:clase/demuestra` (actividad asociada), `/progreso` (incluye meta, estadísticas e historial), `/simulacros`, `/simulacros/:intento`, `/resultados/:intento` y `/perfil`. Si se conserva `/meta` como acceso antiguo, debe llevar al bloque Meta dentro de `/progreso`, no formar una pantalla/sección lateral independiente. Los slugs identifican navegación, no autorizan el intento; la actividad requiere clase completada. El frontend inicial usa navegación propia sin router externo; su implementación se autorizó por fases. El estado y las brechas de navegación actuales están registrados en el [README](../README.md). Esta arquitectura continúa siendo propuesta para backend y datos: no hay servicios configurados ni autorización general para implementar/ publicar el resto del producto.
+El menú visible sigue el orden **Inicio**, **Clases**, **Simulacros**, **Mi progreso** y **Mi perfil** en escritorio y móvil. Aprende y Demuestra lo aprendido son experiencias internas a una clase; meta, estadísticas e historial son contenidos de Mi progreso. Rutas públicas actuales incluyen `/`, `/acceso`, `/legal`, `/creditos`, `/inicio` (dashboard); el shell conserva rutas propias para Clases, simulacros, progreso y perfil. Diagnóstico, si se ofrece, parte desde Inicio y no es modalidad del menú. El estado real está en [README](../README.md). La propuesta de backend/datos no está conectada ni autoriza crear tablas.
 
 El diagnóstico conserva su ruta directa `/diagnostico`, accesible desde Inicio, pero no es una entrada lateral. Los accesos heredados `/practicar` y `/meta` deben redirigir a Aprende y al bloque Meta de Mi progreso, respectivamente; no se muestran como apartados.
 
 ## Experiencias educativas y reglas funcionales
 
-El apartado lateral **Aprender** contiene la jerarquía **área → competencia → clases**. Cada clase ofrece dos experiencias vinculadas: **Aprende**, con contenido autónomo, y **Demuestra lo aprendido**, su evaluación propia. “Aprende” incluye introducción, conceptos, reconocimiento de preguntas, método de resolución, ejemplo explicado, errores frecuentes y resumen; los bloques se almacenan ordenados y se vinculan a versión curricular.
+**Clases** navega el catálogo **área → módulo → tema → una o varias clases** conforme a `docs/temario-icfes.md`. La taxonomía de competencias/evidencias oficiales es una clasificación relacionada, no un nivel que reemplace módulo o tema. Cada clase ofrece dos experiencias vinculadas: **Aprende**, con contenido autónomo, y **Demuestra lo aprendido**, su evaluación propia. La actividad se desbloquea al completar esa clase y ofrece retroalimentación tras el envío completo.
 
 ```mermaid
 flowchart TD
@@ -153,7 +154,7 @@ Guardar aciertos/total y desgloses aplicables por área, competencia y evidencia
 
 ## Disponibilidad y costo
 
-Cloudflare Pages Free en `*.pages.dev` y Supabase Free son la propuesta para piloto sin facturación. No usar dominio propio, Supabase Storage, SMTP ni API de pago. Supabase Free puede pausar proyectos inactivos y no ofrece backup automático; requiere exportación manual cifrada y restauración probada antes de guardar historial real. No hay SLA ni backup garantizados; este stack no garantiza continuidad a $0. Desactivar billing/upgrades y, al agotar una cuota, detener o degradar la función sin perder respuestas. Si el riesgo no se acepta, aplazar persistencia pública.
+Desarrollo local y Vercel como destino de publicación final. La gratuidad del hosting no se da por sentada: el plan Hobby es no comercial y se debe verificar la naturaleza legal/comercial del proyecto, cuotas, cuenta y condiciones antes del despliegue. Supabase Free puede pausar proyectos inactivos y no ofrece backup automático; requiere exportación manual cifrada y restauración probada antes de guardar historial real. No hay SLA ni backups garantizados. No habilitar upgrade/cargos automáticos; si las cuotas o condiciones gratuitas no alcanzan, pausar o aplazar la función/publicación.
 
 ## Riesgos y mitigaciones
 

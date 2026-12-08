@@ -6,7 +6,9 @@
 
 - [Arquitectura propuesta](docs/arquitectura-propuesta.md): límites, flujos y decisiones técnicas conceptuales; no representa servicios configurados.
 - [Diseño UI/UX](docs/diseno-ui-ux.md): identidad, navegación y especificación visual.
-- [Modelo de datos](docs/modelo-base-datos.md): modelo conceptual; no es migración ni base creada.
+- [Modelo de datos vigente](docs/database/modelo-relacional.md): única referencia relacional propuesta; requiere aprobación y no está implementada.
+- [Diseño de datos y auditoría](docs/database/README.md): mapa del esquema, RLS, límites y decisiones pendientes.
+- [`docs/modelo-base-datos.md`](docs/modelo-base-datos.md): modelo histórico reemplazado, se conserva por trazabilidad.
 - [Decisiones pendientes](docs/decisiones-pendientes.md): distingue reglas cerradas de aprobaciones por resolver.
 - [Roadmap](docs/roadmap-desarrollo.md): etapas del MVP y avance actual.
 - [Fuentes ICFES](research/fuentes-icfes.md): competencias, guías, licencias y criterio editorial.
@@ -18,7 +20,7 @@
 - Paleta Órbita: Azul Medianoche `#0B132B`, Azul Cobalto `#1C2541`, Cian Eléctrico `#00F5D4`, Naranja Propulsión `#FF5400`, Blanco Hielo `#F8FAFC`.
 - Las herramientas educativas esenciales son gratuitas. No añadir servicios con cobros obligatorios, APIs pagas, créditos pagos ni facturación automática. Revisar cuotas gratuitas en documentación oficial antes de proponer servicios.
 - Las áreas y competencias se alinean con fuentes públicas del ICFES, pero preguntas, textos, datos e ilustraciones deben ser originales salvo licencia/autorización expresa.
-- **Aprender:** área → competencia → varias clases. Cada clase contiene “Aprende” y su propia actividad “Demuestra lo aprendido”, bloqueada hasta completar la clase. La retroalimentación aparece al entregar toda la actividad.
+- **Clases:** catálogo Área → Módulo → Tema → Clase(s). Cada clase tiene “Aprende” y su propia actividad “Demuestra lo aprendido”, bloqueada hasta completarla; la retroalimentación aparece al finalizar.
 - **Simulacros:** opcionales e independientes de las clases; modalidades por área, múltiples (2–5 áreas) y completos. No son actividades de clase.
 - **Mi progreso:** reúne meta, resultados de simulacros, áreas, evolución e historial. No convertir porcentajes de clase a puntaje Saber 11 ni combinar modalidades sin método aprobado. El promedio nacional requiere fuente, año, población y escala comparables.
 - Nunca presentar datos ficticios, temporales, estimaciones DESPEGA o puntajes oficiales como equivalentes. Ver [decisiones pendientes](docs/decisiones-pendientes.md) antes de cerrar reglas aún no aprobadas.
@@ -27,7 +29,7 @@
 
 Frontend: **React + TypeScript + Vite**. Navegación propia basada en History API en `src/navigation/routes.ts`; no hay React Router. Dependencias de aplicación: React y React DOM. Desarrollo/build: TypeScript y Vite. Las pruebas usan el test runner integrado de Node (`node:test`).
 
-**No hay backend conectado:** Supabase, PostgreSQL, autenticación, almacenamiento, servicios externos y despliegue no están configurados. Supabase + Cloudflare Pages siguen siendo una propuesta condicionada en [`docs/alternativas-tecnologicas.md`](docs/alternativas-tecnologicas.md), no una aprobación de cargos ni servicios activos. No exponer claves privadas en frontend.
+**No hay backend conectado.** El proyecto Supabase existente tuvo una inspección remota inicial, parcial y de solo lectura, documentada en [`docs/database/auditoria-supabase.md`](docs/database/auditoria-supabase.md); no es un inventario completo y este repositorio no está conectado ni configurado para usarlo. No hay PostgreSQL integrado, autenticación, almacenamiento ni despliegue. El desarrollo sigue local; Vercel es el destino previsto para despliegue final. Su plan Hobby es para uso personal/no comercial, por lo que costo y elegibilidad deben resolverse antes de publicar. Ver [`docs/alternativas-tecnologicas.md`](docs/alternativas-tecnologicas.md). No exponer claves privadas en frontend.
 
 ## Estado comprobado del frontend
 
@@ -35,16 +37,16 @@ Implementado en el árbol de trabajo actual:
 
 - Shell responsive con dashboard, cambio de tema claro/oscuro y rutas para secciones.
 - Dashboard con **datos ficticios** identificados en la fuente `src/data/dashboardDemo.ts`.
-- Piloto de Aprender para Matemáticas → Interpretación y representación, con dos clases originales de demostración, evaluaciones propias, desbloqueo y resultados al finalizar. El avance y los resultados viven en memoria; las claves incluidas en código cliente no tienen protección de servidor.
+- Piloto de Clases para Matemáticas → Interpretación y representación, con dos clases originales, evaluaciones propias, desbloqueo y resultados al finalizar. El avance y resultados viven en memoria; las claves del piloto en el cliente no están protegidas por servidor.
 - Mi progreso muestra contadores de aprendizaje de la sesión y estados vacíos para datos de simulacros. No calcula promedio del estudiante ni nacional ni crea historial/evolución ficticios.
 
 Parcial o no implementado:
 
-- Aprender solo contiene una competencia piloto de Matemáticas; otras áreas muestran contenido pendiente.
+- Solo hay contenido de clase para el piloto de Matemáticas; los demás temas del catálogo están pendientes.
 - Simulacros, diagnóstico, perfil y algunas rutas auxiliares son provisionales. No hay intentos de simulacro que alimenten Mi progreso.
 - No hay persistencia, cuentas, meta editable, banco editorial, scoring Saber 11, metodología de estimación, referencias nacionales integradas, administración ni despliegue.
-- La decisión aprobada de navegación todavía no coincide por completo con el menú del código: el lateral conserva Diagnóstico y Mi meta como entradas; en móvil aparece Diagnóstico y no Perfil. No declarar la navegación finalizada hasta alinearla.
-- Hay cambios frontend sin commit en el checkout auditado. Antes de trabajar, revisar `git status` y `git diff`; conservarlos y no asumir que son descartables.
+- La navegación visible sigue el orden Inicio, Clases, Simulacros, Mi progreso y Mi perfil; Clases contiene el piloto. Verificar el código si se cambia esta decisión.
+- En el estado Git revisado el 7 de diciembre de 2026 no había cambios pendientes en código frontend; sí había cambios documentales y de la suite RLS local. Antes de trabajar, revisar `git status` y `git diff`, y conservarlos.
 
 El detalle de tareas pendientes y criterios de salida está en [`docs/roadmap-desarrollo.md`](docs/roadmap-desarrollo.md). La propuesta de arquitectura y el esquema relacional siguen siendo documentos conceptuales, no funcionalidades ya construidas.
 
@@ -71,5 +73,5 @@ La inspección inicial consultó navegador y documentos oficiales; no se explor�
 
 1. Leer `AGENTS.md`, este README y el estado de Git; conservar los cambios locales.
 2. Consultar en el roadmap la etapa actual y en decisiones pendientes los bloqueos que afecten la tarea.
-3. Siguiente tarea recomendada: alinear el menú lateral y móvil con la navegación aprobada (Aprender, Mi progreso y Simulacros; Inicio y Perfil auxiliares), sin rehacer las pantallas ya existentes.
-4. Después completar el flujo de simulacros y sus pruebas, antes de mostrar estadísticas de simulacros en Mi progreso. Mantener los puntajes y referencias nacionales vacíos hasta validar sus métodos y fuentes.
+3. Revisar y aprobar `docs/database/` antes de crear tablas o conectar el proyecto Supabase existente.
+4. Después resolver bloqueos legales, privacidad de menores, autenticación, retención, backups, scoring y fuentes nacionales. No dar por conectado el backend.

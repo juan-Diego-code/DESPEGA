@@ -28,12 +28,12 @@ Fuentes oficiales: [Supabase precios](https://supabase.com/pricing), [pausas y p
 
 | Servicio | Oferta consultada | Restricciones/costos futuros | Ajuste |
 |---|---|---|---|
-| Cloudflare Pages | En plan Free: 500 builds/mes, un build concurrente, hasta 20.000 archivos por sitio y 25 MiB por archivo; SSL/CDN y subdominio `*.pages.dev`. | Pages Functions consumen cuota Workers; custom domain cuesta renovar y no es necesario para MVP. Al agotar límites, no habilitar plan pago. | **Primera opción** para Vite estático con subdominio gratuito; MVP evita funciones si Supabase cubre la lógica segura. |
+| Cloudflare Pages | Plan Free con cuotas/límites descritos en su documentación oficial; SSL/CDN y subdominio `*.pages.dev`. | Pages Functions consumen cuota Workers; no habilitar plan pago sin aprobación. | Alternativa evaluada, pero ya no es el destino elegido para publicación final. |
 | Firebase Hosting | 10 GB almacenados y 10 GB/mes de transferencia sin costo; CDN/SSL. Si se supera en Spark, el sitio puede desactivarse hasta el siguiente ciclo o upgrade. | Vincular proyecto con billing Blaze cambia de pay-as-you-go; vigilar presupuesto. Storage de usuarios usa otro servicio y requiere Blaze. | Buena alternativa si toda la solución usa Firebase. |
-| Vercel Hobby | Gratis para proyectos personales; documentos listan, entre otras, 100 GB Fast Data Transfer y límites mensuales de funciones. | Condición expresa de uso personal/no comercial; no tratar como hosting gratuito de un SaaS/empresa. | Útil para prototipo personal; descartado como recomendación comercial del proyecto. |
+| Vercel Hobby | Gratis para uso personal/no comercial; límites por cuota descritos en su documentación. | La condición de no comercial lo hace inelegible para operación comercial; no asumir uso gratuito para DESPEGA. Si requiere plan Pro, actualmente muestra precio desde USD 20/mes, sujeto a cambio. | **Destino final indicado por el proyecto**, pero plan/costo/elegibilidad pendientes antes de producción. Desarrollo continúa localmente. |
 | GitHub Pages | Alojamiento estático; límite blando de 100 GB de ancho de banda al mes, 1 GB por sitio según documentación. | No ejecuta backend/auth; los límites y condiciones de uso pueden afectar servicio. | Alternativa de landing/demo, pero Cloudflare Pages ya cubre el hosting y evita duplicar proveedores. |
 
-Fuentes: [Cloudflare Pages límites](https://developers.cloudflare.com/pages/platform/limits/), [Firebase Hosting cuotas](https://firebase.google.com/docs/hosting/usage-quotas-pricing), [Vercel Hobby](https://vercel.com/docs/plans/hobby), [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+Fuentes: [Cloudflare Pages límites](https://developers.cloudflare.com/pages/platform/limits/), [Firebase Hosting cuotas](https://firebase.google.com/docs/hosting/usage-quotas-pricing), [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Vercel precios](https://vercel.com/pricing), [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Se consultó la restricción Hobby el 6 de diciembre de 2026; revalidar antes de publicar.
 
 ## Autenticación
 
@@ -80,13 +80,13 @@ Fuentes: [Ollama API local](https://github.com/ollama/ollama/blob/main/docs/api/
 
 Fuentes: [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [Playwright](https://playwright.dev/docs/intro), [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
-## Combinación propuesta para $0 de cargos de servicio (condicionada)
+## Propuesta de componentes y condición de hosting (no aprobada para producción)
 
 1. **UI:** React + TypeScript + Vite; sin librerías/servicios pagados.
-2. **Hosting:** Cloudflare Pages Free en `*.pages.dev`; sin dominio propio ni Workers adicionales como requisito.
+2. **Hosting:** desarrollo local durante esta etapa; Vercel como destino final solicitado. Hobby solo cubre uso personal/no comercial; confirmar compatibilidad del proyecto y el presupuesto. No se ha configurado ni publicado.
 3. **Backend/datos:** Supabase Free, PostgreSQL + Auth + RLS. Lógica de calificación en una función SQL segura; no exponer clave ni `service_role`. Auth y recuperación siguen siendo un bloqueo: no activar registro persistente hasta validar una opción $0 adecuada sin SMTP público.
 4. **Archivos:** sin Storage ni uploads; assets estáticos mínimos.
 5. **Email/IA/analítica de terceros:** fuera del MVP; no credenciales de pago, tokens, billing ni gastos por uso.
 6. **Repositorio/QA:** GitHub Free con cuotas y límites de Actions; establecer gasto permitido en cero y preferir verificación local si el límite se agota. Playwright como herramienta local opcional; no es requisito para que el servicio funcione.
 
-El costo de software y servicio puede mantenerse en $0 usando solo esas cuotas, siempre que se omita cualquier pieza que requiera billing y se resuelva Auth sin servicio de pago. Esto **no equivale a disponibilidad garantizada**: Supabase puede pausar el proyecto y no incluye backup automático; un export local cifrado debe probarse antes de guardar historial. Si las cuotas se agotan, detener la función afectada y no habilitar upgrade. Revalidar límites antes de publicar. Si la disponibilidad/backup requerida supera este nivel, no hay garantía sostenible de $0 con este stack; aplazar la persistencia pública antes que introducir un plan pago.
+No hay aún una combinación de servicios de producción aprobada que garantice uso permitido y costo $0. El desarrollo local no necesita hosting. El despliegue final en Vercel **no puede prometerse a $0** hasta confirmar elegibilidad: Hobby restringe el servicio a uso personal/no comercial. Si DESPEGA se opera comercialmente, podría requerir plan de pago; no habilitarlo sin aprobación. Supabase puede pausar el proyecto y no incluye backup automático; un export local cifrado debe probarse antes de guardar historial. Revalidar términos y cuotas antes de publicar; si no se logra una ruta dentro del presupuesto, aplazar producción.
