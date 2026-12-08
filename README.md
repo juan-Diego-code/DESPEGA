@@ -1,6 +1,6 @@
 # DESPEGA — preparación para Saber 11
 
-**Tu próximo logro comienza aquí.** DESPEGA es una plataforma independiente para preparar estudiantes colombianos para Saber 11. El objetivo del MVP es mantener gratuitas las herramientas educativas esenciales. Esta guía resume las decisiones del proyecto y el estado comprobado del frontend al **6 de diciembre de 2026**.
+**Tu próximo logro comienza aquí.** DESPEGA es una plataforma independiente para preparar estudiantes colombianos para Saber 11. El objetivo del MVP es mantener gratuitas las herramientas educativas esenciales. Esta guía resume las decisiones del proyecto y el estado comprobado del frontend al **8 de diciembre de 2026**.
 
 ## Fuentes de verdad
 
@@ -46,7 +46,11 @@ Parcial o no implementado:
 - Simulacros, diagnóstico, perfil y algunas rutas auxiliares son provisionales. No hay intentos de simulacro que alimenten Mi progreso.
 - No hay persistencia, cuentas, meta editable, banco editorial, scoring Saber 11, metodología de estimación, referencias nacionales integradas, administración ni despliegue.
 - La navegación visible sigue el orden Inicio, Clases, Simulacros, Mi progreso y Mi perfil; Clases contiene el piloto. Verificar el código si se cambia esta decisión.
-- En el estado Git revisado el 7 de diciembre de 2026 no había cambios pendientes en código frontend; sí había cambios documentales y de la suite RLS local. Antes de trabajar, revisar `git status` y `git diff`, y conservarlos.
+- En la verificación del 8 de diciembre de 2026 el checkout estaba limpio en `main`; `HEAD` coincidía con la referencia local `origin/main` en `63999e118256fe93281aaf8a918cd21614352d1b`. No se ejecutó `fetch`, por lo que esto no confirma si GitHub recibió cambios posteriores. El commit `63999e118256fe93281aaf8a918cd21614352d1b` contiene la suite RLS local.
+
+## Estado reportado de la suite RLS local
+
+El 7 de diciembre de 2026 se reportó que bootstrap, pruebas y cleanup finalizaron con código 0 en PostgreSQL 17 local. La limpieza de recursos temporales se verificó después. La revisión posterior fue estática y no repitió scripts ni pruebas. Esta ejecución local no valida Supabase remoto. La inspección del proyecto remoto de Supabase sigue siendo parcial y de solo lectura; no hay integración del frontend con Supabase.
 
 El detalle de tareas pendientes y criterios de salida está en [`docs/roadmap-desarrollo.md`](docs/roadmap-desarrollo.md). La propuesta de arquitectura y el esquema relacional siguen siendo documentos conceptuales, no funcionalidades ya construidas.
 

@@ -1,6 +1,6 @@
 # Continuar DESPEGA
 
-Guía de transferencia para retomar el proyecto desde otra sesión o cuenta de Codex. Estado revisado el **6 de diciembre de 2026**. Este documento resume el estado; las fuentes canónicas enlazadas conservan el detalle.
+Guía de transferencia para retomar el proyecto desde otra sesión o cuenta de Codex. Estado revisado el **8 de diciembre de 2026**. Este documento resume el estado; las fuentes canónicas enlazadas conservan el detalle.
 
 ## Proyecto y decisiones aprobadas
 
@@ -39,7 +39,7 @@ No instalar paquetes por defecto. Revisar cuotas oficiales y riesgo de cargos an
 - `docs/`: arquitectura, UI/UX, roadmap, decisiones y diseño de datos Supabase (`docs/database/`).
 - `research/fuentes-icfes.md`: fuentes académicas y criterios editoriales.
 
-La arquitectura y el modelo de datos documentados son propuestas; no representan tablas ni servicios desplegados. El proyecto remoto Supabase tuvo una inspección inicial, parcial y de solo lectura, documentada en [`database/auditoria-supabase.md`](database/auditoria-supabase.md); no se completó un inventario y el repositorio no está conectado al proyecto.
+La arquitectura y el modelo de datos documentados son propuestas; no representan tablas ni servicios desplegados. El proyecto remoto Supabase tuvo una inspección inicial, parcial y de solo lectura, documentada en [`database/auditoria-supabase.md`](database/auditoria-supabase.md); no se completó un inventario. No hay integración del frontend con Supabase.
 
 ## Estado real del frontend
 
@@ -58,6 +58,12 @@ Pendiente o provisional:
 - Persistencia actual solo en memoria de sesión para aprendizaje; no prometer guardado permanente.
 - No hay autenticación, backend, conexión Supabase, PostgreSQL integrado, almacenamiento remoto, despliegue ni administración.
 - En el piloto las claves de respuesta están en el cliente; esto es demostración y no cumple protección de respuestas para un servicio evaluativo real.
+
+## Verificación local reciente y estado Git
+
+El 7 de diciembre de 2026 se reportó que la suite RLS local terminó con código 0 en sus fases de bootstrap, pruebas y cleanup, usando PostgreSQL 17. La limpieza de los recursos temporales se verificó después. La revisión posterior fue estática y no repitió scripts ni pruebas; el resultado local no valida Supabase remoto.
+
+La verificación Git del 8 de diciembre encontró el checkout limpio en `main`, con `HEAD` igual a la referencia local `origin/main`: `63999e118256fe93281aaf8a918cd21614352d1b`. No se ejecutó `fetch`, así que la comparación no confirma si GitHub tiene cambios posteriores. Ese commit contiene la suite RLS local.
 
 No declares completo el MVP por la existencia de pantallas o rutas provisionales.
 

@@ -32,7 +32,7 @@ No dupliques documentación si basta enlazar la fuente de verdad. Cuando el cód
 
 Frontend actual: React + TypeScript + Vite. No hay router externo: `src/navigation/routes.ts` usa rutas propias. Código en `src/components/`, datos de demostración y reglas locales en `src/data/`; pruebas en `tests/`. Usa los componentes, tokens y temas claro/oscuro existentes; no rehagas el dashboard ni el flujo de Aprender sin necesidad directa.
 
-El propietario informa que existe un proyecto remoto Supabase. Una inspección de solo lectura confirmó el proyecto y documentó `public.rls_auto_enable()` y el event trigger `ensure_rls`; el estado está en `docs/database/auditoria-supabase.md`. No hay conexión/configuración local, backend integrado, Auth, persistencia remota ni despliegue configurados. Los modelos en `docs/modelo-base-datos.md` y `docs/database/` no autorizan crear tablas; no iniciar tablas ni migraciones antes de aprobar los pendientes de seguridad. No exponer secretos ni claves administrativas en el frontend. Los datos locales/de demostración no son persistentes ni resultados reales.
+El propietario informa que existe un proyecto remoto Supabase. Una inspección parcial y de solo lectura confirmó el proyecto y documentó `public.rls_auto_enable()` y el event trigger `ensure_rls`; el inventario no es completo y el estado está en `docs/database/auditoria-supabase.md`. No hay integración del frontend con Supabase, backend integrado, Auth ni persistencia remota. Los modelos en `docs/modelo-base-datos.md` y `docs/database/` no autorizan crear tablas; no iniciar tablas ni migraciones antes de aprobar los pendientes de seguridad. No exponer secretos ni claves administrativas en el frontend. Los datos locales/de demostración no son persistentes ni resultados reales.
 
 Antes de cambiar: revisar `git status` y el diff relevante; no descartar ni sobrescribir trabajo sin autorización. Mantener TypeScript estricto, accesibilidad, responsive, ambos temas y estados vacíos/error. Evitar dependencias nuevas y lecturas de archivos no relacionados. Para ahorrar tokens, reutilizar hallazgos documentados, leer solo secciones pertinentes y no repetir investigación vigente sin motivo. Añadir o ejecutar verificaciones adecuadas al alcance solicitado usando los scripts existentes y reportar resultados reales; no afirmar que una prueba se ejecutó sin hacerlo.
 
@@ -48,8 +48,10 @@ Las skills y herramientas Codex dependen de la sesión/cuenta. Comprueba el cat�
 
 No ejecutes pruebas activas de seguridad sobre Skora ni otros sistemas de terceros. Una auditoría con Strix u otra herramienta activa requiere petición/autorización y debe limitarse a activos DESPEGA propios y controlados.
 
-## Estado del frontend al 6 de diciembre de 2026
+## Estado del frontend y pruebas locales al 8 de diciembre de 2026
 
 Hay un shell responsive, temas, dashboard con datos ficticios explícitamente marcados, catálogo de 5 áreas/18 módulos/135 temas, piloto de Matemáticas con dos clases y evaluaciones propias, y Mi progreso con contadores de sesión y vacíos de simulacros. También hay landing, acceso demostrativo, legal y créditos. Revisar estado de Git antes de cada tarea y conservar cambios ajenos.
+
+El 7 de diciembre se reportó la ejecución de la suite RLS local en PostgreSQL 17: bootstrap, pruebas y cleanup finalizaron con código 0, y luego se verificó la limpieza de recursos temporales. La revisión posterior fue estática y no repitió scripts ni pruebas. Esta ejecución local no valida Supabase remoto.
 
 El resto del currículo, diagnóstico funcional, simulacros reales, autenticación, backend, persistencia, administración y publicación siguen pendientes. No describas el MVP completo como terminado. El diseño de datos está en `docs/database/` y espera revisión; ninguna tabla debe crearse sin aprobación.
