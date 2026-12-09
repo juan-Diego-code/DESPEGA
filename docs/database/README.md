@@ -1,6 +1,6 @@
-# Diseño de datos de DESPEGA (propuesta)
+# Archivo histórico: propuesta Supabase/PostgreSQL
 
-**Estado: diseño para revisión; no es un esquema desplegado ni una autorización para ejecutar SQL.** El proyecto Supabase se inspeccionó inicialmente en modo de solo lectura; los hallazgos están en [`auditoria-supabase.md`](auditoria-supabase.md). Esa inspección no modificó el proyecto y no fue un inventario completo. En el repositorio no se encontró configuración local, backend ni credenciales; no agregar secretos a la documentación.
+**Supabase/PostgreSQL dejó de ser la arquitectura seleccionada.** Firebase Authentication y Cloud Firestore son los destinos aprobados, aún no configurados ni integrados. Este directorio se conserva como historial técnico de propuestas y auditorías; no es el modelo vigente de Firebase ni autoriza cambios remotos. El proyecto Supabase se inspeccionó inicialmente en modo de solo lectura; los hallazgos están en [`auditoria-supabase.md`](auditoria-supabase.md). Esa inspección no modificó el proyecto y no fue un inventario completo. En el repositorio no se encontró configuración local, backend ni credenciales; no agregar secretos a la documentación.
 
 ## Contexto comprobado
 
@@ -10,7 +10,7 @@ La fuente académica del catálogo es [`../temario-icfes.md`](../temario-icfes.m
 
 ## Diseño propuesto
 
-- PostgreSQL como persistencia; Supabase Auth como identidad cuando se apruebe; RLS más privilegios SQL mínimos como defensa en profundidad.
+- Este material describe el diseño histórico PostgreSQL/Supabase (Auth, RLS y privilegios); no debe utilizarse para implementar el almacenamiento elegido de Firebase/Firestore.
 - Separar currículo, contenido publicado y contenido editorial; versiones inmutables para clases, actividades, ítems, simulacros y referencias estadísticas.
 - Mantener actividades de clase y simulacros como dominios e intentos distintos. No reutilizar el `attempts` genérico del modelo conceptual anterior sin resolver esa contradicción.
 - Guardar claves en esquema privado/no expuesto y calcular/revelar resultados mediante operación confiable del servidor después del envío completo.
@@ -19,7 +19,7 @@ La fuente académica del catálogo es [`../temario-icfes.md`](../temario-icfes.m
 
 ## Documentos
 
-- [Modelo relacional vigente y fuente única de esquema](modelo-relacional.md)
+- [Modelo relacional histórico reemplazado; conservar como referencia de decisiones pasadas](modelo-relacional.md)
 - [Diagrama ER](diagrama-er.md)
 - [Propuesta RLS](politicas-rls.md)
 - [Diccionario de datos](diccionario-datos.md)
@@ -32,6 +32,6 @@ La fuente académica del catálogo es [`../temario-icfes.md`](../temario-icfes.m
 
 ## Fuentes oficiales técnicas
 
-La propuesta se apoya en documentación oficial vigente consultada el 6 de diciembre de 2026: [RLS en Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security), [gestión de datos de usuarios](https://supabase.com/docs/guides/auth/managing-user-data), [tablas y seguridad](https://supabase.com/docs/guides/database/tables), [PostgreSQL Row Security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) y [restricciones PostgreSQL](https://www.postgresql.org/docs/current/ddl-constraints.html). Antes de implementación se debe revalidar documentación, cuotas y configuración real del proyecto.
+La propuesta histórica se apoyó en documentación oficial consultada el 6 de diciembre de 2026: [RLS en Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security), [gestión de datos de usuarios](https://supabase.com/docs/guides/auth/managing-user-data), [tablas y seguridad](https://supabase.com/docs/guides/database/tables), [PostgreSQL Row Security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) y [restricciones PostgreSQL](https://www.postgresql.org/docs/current/ddl-constraints.html). Antes de implementación se debe revalidar documentación, cuotas y configuración real del proyecto.
 
-Puntos técnicos a comprobar al conectar: RLS no reemplaza `GRANT/REVOKE`; políticas de `UPDATE` necesitan proteger fila existente y nueva; las vistas tienen semántica de seguridad propia; las claves administrativas nunca van al navegador. La exposición automática de tablas nuevas depende de la configuración/API del proyecto: revisar Data API y privilegios efectivos, no asumir defaults.
+Notas históricas para una eventual revisión de la propuesta PostgreSQL: RLS no reemplaza `GRANT/REVOKE`; políticas de `UPDATE` necesitan proteger fila existente y nueva; las vistas tienen semántica de seguridad propia; las claves administrativas nunca van al navegador. La exposición automática de tablas nuevas depende de la configuración/API del proyecto: revisar Data API y privilegios efectivos, no asumir defaults.

@@ -1,5 +1,8 @@
 # Auditoría y refinamiento del diseño de datos
 
+
+**Archivo histórico de la propuesta Supabase/PostgreSQL.** Firebase Authentication + Cloud Firestore son ahora los destinos aprobados, aún sin configurar. Este documento se conserva como antecedente y no autoriza ni describe implementación vigente; no seguir sus pasos de migración en Supabase.
+
 **Fecha:** 6 de diciembre de 2026. **Alcance original:** revisión documental del modelo, su relación con currículo/producto y controles de seguridad. En esa auditoría de diseño no se accedió al proyecto remoto, no se ejecutó SQL y no se modificó el frontend. La inspección remota posterior fue solo de lectura y está registrada en [`auditoria-supabase.md`](auditoria-supabase.md).
 
 ## Problemas detectados y correcciones
@@ -18,7 +21,7 @@
 
 ## Pendientes de aprobación
 
-- Aprobar el modelo relacional vigente de esta carpeta como base de una futura migración (el anterior ya se marca como histórico reemplazado).
+- Registro histórico: la auditoría recomendó aprobar el modelo relacional de Supabase/PostgreSQL como base de una futura migración. Esa recomendación quedó reemplazada por la selección de Firebase Authentication + Cloud Firestore y no es una instrucción vigente; el modelo Firestore debe diseñarse por separado.
 - Validar el mapping entre áreas curriculares y áreas Saber 11; la relación ahora es explícita y admite estado no verificado.
 - Decidir progresión al publicarse nueva versión de clase, reintentos, retención de intentos incompletos y eliminación/anónimo.
 - Confirmar el mapeo entre “Ciencias Sociales” en el temario y “Sociales y Ciudadanas” en taxonomía/interfaz.

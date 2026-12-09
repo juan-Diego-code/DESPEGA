@@ -1,5 +1,8 @@
 # Auditoría de Supabase — DESPEGA
 
+
+**Archivo histórico de la propuesta Supabase/PostgreSQL.** Firebase Authentication + Cloud Firestore son ahora los destinos aprobados, aún sin configurar. Este documento se conserva como antecedente y no autoriza ni describe implementación vigente; no seguir sus pasos de migración en Supabase.
+
 **Alcance:** inspección técnica de solo lectura del proyecto remoto y de la automatización relacionada con RLS. Esta auditoría no modifica ni aprueba el esquema propuesto en [`modelo-relacional.md`](modelo-relacional.md). Los hallazgos reflejan la consulta realizada el 6 de diciembre de 2026 y pueden cambiar con el estado del proyecto.
 
 ## Proyecto y método

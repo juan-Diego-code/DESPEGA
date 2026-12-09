@@ -6,8 +6,8 @@
 
 - [Arquitectura propuesta](docs/arquitectura-propuesta.md): límites, flujos y decisiones técnicas conceptuales; no representa servicios configurados.
 - [Diseño UI/UX](docs/diseno-ui-ux.md): identidad, navegación y especificación visual.
-- [Modelo de datos vigente](docs/database/modelo-relacional.md): única referencia relacional propuesta; requiere aprobación y no está implementada.
-- [Diseño de datos y auditoría](docs/database/README.md): mapa del esquema, RLS, límites y decisiones pendientes.
+- [Modelo relacional histórico de Supabase/PostgreSQL](docs/database/modelo-relacional.md): se conserva como antecedente; no es la arquitectura vigente ni una guía de implementación. El modelo de Firestore está pendiente.
+- [Archivo histórico de diseño de datos y auditorías Supabase](docs/database/README.md): propuestas PostgreSQL/RLS reemplazadas; no es el modelo Firebase vigente.
 - [`docs/modelo-base-datos.md`](docs/modelo-base-datos.md): modelo histórico reemplazado, se conserva por trazabilidad.
 - [Decisiones pendientes](docs/decisiones-pendientes.md): distingue reglas cerradas de aprobaciones por resolver.
 - [Roadmap](docs/roadmap-desarrollo.md): etapas del MVP y avance actual.
@@ -29,7 +29,9 @@
 
 Frontend: **React + TypeScript + Vite**. Navegación propia basada en History API en `src/navigation/routes.ts`; no hay React Router. Dependencias de aplicación: React y React DOM. Desarrollo/build: TypeScript y Vite. Las pruebas usan el test runner integrado de Node (`node:test`).
 
-**No hay backend conectado.** El proyecto Supabase existente tuvo una inspección remota inicial, parcial y de solo lectura, documentada en [`docs/database/auditoria-supabase.md`](docs/database/auditoria-supabase.md); no es un inventario completo y este repositorio no está conectado ni configurado para usarlo. No hay PostgreSQL integrado, autenticación, almacenamiento ni despliegue. El desarrollo sigue local; Vercel es el destino previsto para despliegue final. Su plan Hobby es para uso personal/no comercial, por lo que costo y elegibilidad deben resolverse antes de publicar. Ver [`docs/alternativas-tecnologicas.md`](docs/alternativas-tecnologicas.md). No exponer claves privadas en frontend.
+**No hay servicios conectados ni desplegados.** La publicación pública del frontend en Vercel está aprobada, pero no se ha hecho; SEO, sitemap e indexación se prepararán después. Firebase Authentication es el proveedor de identidad elegido y Cloud Firestore almacenará perfiles y progreso entre dispositivos; ambos siguen pendientes de diseño detallado, configuración e integración. Vercel no es Auth ni base de datos. El acceso público y el estudio invitado sin cuenta se conservan. Supabase tuvo una inspección remota parcial y de solo lectura, documentada en [`docs/database/auditoria-supabase.md`](docs/database/auditoria-supabase.md); se conserva como historial, no es el proveedor seleccionado y no debe modificarse.
+
+El registro aprobado pide solo `name`, `username` y `password`; el acceso usa nombre de usuario y contraseña. No solicitar correo, teléfono, fecha de nacimiento ni acceso social. Firebase Auth no implementa username/password directamente, por lo que el backend confiable para custom auth, credenciales y recuperación sigue pendiente de decisión. El código de recuperación posterior al registro está aprobado como requisito, no como flujo implementado. No habilitar registros ni persistencia real hasta resolver seguridad, privacidad y protección de menores, autorización jurídica, retención, eliminación, costos y operación. Ver [arquitectura](docs/arquitectura-propuesta.md), [decisiones pendientes](docs/decisiones-pendientes.md) y [alternativas tecnológicas](docs/alternativas-tecnologicas.md). No exponer credenciales administrativas de Firebase en el frontend.
 
 ## Estado comprobado del frontend
 
@@ -77,5 +79,5 @@ La inspección inicial consultó navegador y documentos oficiales; no se explor�
 
 1. Leer `AGENTS.md`, este README y el estado de Git; conservar los cambios locales.
 2. Consultar en el roadmap la etapa actual y en decisiones pendientes los bloqueos que afecten la tarea.
-3. Revisar y aprobar `docs/database/` antes de crear tablas o conectar el proyecto Supabase existente.
-4. Después resolver bloqueos legales, privacidad de menores, autenticación, retención, backups, scoring y fuentes nacionales. No dar por conectado el backend.
+3. Leer [`docs/database/README.md`](docs/database/README.md) como índice de artefactos históricos Supabase/PostgreSQL; no usar su esquema RLS como modelo Firestore ni modificar el proyecto remoto.
+4. Antes de implementar Auth o persistencia, resolver backend para custom auth, reglas Firestore, código de recuperación, costos, privacidad de menores, autorización jurídica, retención/eliminación, backups, scoring y fuentes nacionales.

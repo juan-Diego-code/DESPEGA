@@ -1,4 +1,6 @@
-# Propuesta de seguridad y RLS
+# Propuesta histórica de seguridad Supabase/PostgreSQL y RLS
+
+**No es la estrategia vigente para la persistencia seleccionada:** Cloud Firestore requiere diseñar y probar Firebase Security Rules por separado. Se conserva este material como historial; no modificar Supabase ni crear tablas/policies a partir de él.
 
 No ejecutar estas reglas todavía. La inspección inicial de solo lectura del proyecto y de `public.rls_auto_enable()`/`ensure_rls` se documenta en [`auditoria-supabase.md`](auditoria-supabase.md); completar la revisión de schemas expuestos, Data API, grants, Auth y proveedores antes de migrar. La alternativa C (RLS explícito por migración más verificación automática) es una recomendación pendiente de aprobación. RLS solo rige filas; también se requieren privilegios SQL mínimos.
 

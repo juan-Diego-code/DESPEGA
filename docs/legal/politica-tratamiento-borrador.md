@@ -17,13 +17,13 @@ Juan Diego Cortés Albarracin es el creador y desarrollador informado de DESPEGA
 
 ## 2. Alcance y marco de referencia
 
-Esta política se proyecta para el tratamiento futuro relacionado con cuentas y funciones educativas de la plataforma DESPEGA en Colombia. La plataforma actualmente es un frontend de demostración: no cuenta con autenticación, backend, Supabase ni una base de datos de estudiantes, y no realiza los tratamientos personales descritos como futuros.
+Esta política se proyecta para el tratamiento futuro relacionado con cuentas y funciones educativas de la plataforma DESPEGA en Colombia. La plataforma actualmente es un frontend de demostración: no cuenta con autenticación, backend, Firebase ni una base de datos de estudiantes, y no realiza los tratamientos personales descritos como futuros. Supabase se conserva únicamente como antecedente de auditoría.
 
 El borrador toma como referencia la Ley 1581 de 2012, especialmente sus principios, reglas de autorización, derechos de titulares y protección de niños, niñas y adolescentes; el capítulo 25 del Decreto 1074 de 2015 y las instrucciones/orientaciones vigentes de la Superintendencia de Industria y Comercio (SIC). La aplicabilidad concreta, vigencia consolidada y requisitos adicionales requieren revisión jurídica antes de aprobación. [Ley 1581 de 2012](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981) · [Decreto 1074 de 2015, capítulo 25](https://cancilleria.gov.co/sites/default/files/Normograma/docs/decreto_1074_2015_pr025.htm).
 
 ## 3. Categorías de datos previstas
 
-Solo se proyectan: correo de cuenta, alias o nombre de usuario, avance en clases, respuestas/resultados de actividades formativas e intentos/resultados de simulacros. Su estado, origen, necesidad y almacenamiento están descritos en el [inventario](inventario-datos.md) y las finalidades propuestas en la [matriz](matriz-finalidades.md).
+Los campos de cuenta aprobados como requisito de producto son `name`, `username` y `password` (la contraseña nunca se conservará en texto plano); se contempla un código de recuperación generado tras el alta. También se proyectan avance en clases, resultados de actividades formativas e intentos/resultados de simulacros. Su estado, origen, necesidad y almacenamiento están descritos en el [inventario](inventario-datos.md) y las finalidades propuestas en la [matriz](matriz-finalidades.md).
 
 No se pretende recolectar inicialmente fotografías, documentos de identidad, domicilios, teléfonos, fecha exacta de nacimiento ni datos sensibles. Si el alcance cambia, deben revisarse necesidad, finalidad, información, autorización y salvaguardas antes de recolectar nuevos datos.
 
@@ -61,7 +61,7 @@ DESPEGA no afirma tener controles de backend actualmente. Antes de habilitar per
 
 ## 10. Encargados, terceros y flujos internacionales
 
-No hay encargados ni integraciones de autenticación o almacenamiento configurados. Google se contempla como proveedor futuro de inicio de sesión, no como servicio activo. Antes de activarlo, se deben identificar los datos recibidos, roles de cada parte, términos, subencargados, ubicación, mecanismos contractuales, transferencias/transmisiones y mecanismos para ejercer derechos. La eventual selección de Supabase, hosting, analítica, correo u otros terceros exige el mismo análisis y contratos/instrumentos que resulten aplicables. No se afirma que el flujo con Google sea una transferencia o transmisión sin revisar el flujo y los roles reales.
+No hay encargados ni integraciones de autenticación o almacenamiento configurados. Firebase Authentication y Cloud Firestore son destinos elegidos, no servicios activos; Google OAuth y otros métodos sociales no están aprobados. Antes de usar Firebase, Vercel o el backend elegido se deben identificar los datos, roles, términos, subencargados, ubicación, mecanismos contractuales, transferencias/transmisiones y mecanismos para ejercer derechos. La selección técnica no constituye aprobación jurídica ni determina por sí sola que exista una transferencia o transmisión.
 
 ## 11. Datos de niños, niñas y adolescentes
 

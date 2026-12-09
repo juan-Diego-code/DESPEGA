@@ -1,6 +1,6 @@
-# Modelo relacional vigente — propuesta para revisión
+# Modelo relacional histórico — Supabase/PostgreSQL
 
-**Esta es la única referencia vigente del esquema propuesto.** Diseño conceptual, no SQL ni autorización para migrar. Nombres de tablas/campos en inglés. UUID para entidades mutables/versionadas. Todas las marcas de tiempo operativas en `timestamptz` UTC. Retención, eliminación de cuentas y tratamiento de menores siguen bloqueados por decisión jurídica. Ver [auditoría](auditoria-diseno.md) y [decisiones por resolver](decisiones-pendientes.md).
+**Reemplazado para decisiones futuras por Firebase Authentication + Cloud Firestore.** Se conserva íntegro como antecedente técnico de una propuesta PostgreSQL/Supabase; no es el modelo actual, no autoriza SQL remoto y no debe usarse para crear colecciones Firebase. El diseño Firestore, sus reglas y sus pruebas siguen pendientes. Este contenido es conceptual, no SQL ni autorización para migrar. Nombres de tablas/campos en inglés. UUID para entidades mutables/versionadas. Todas las marcas de tiempo operativas en `timestamptz` UTC. Retención, eliminación de cuentas y tratamiento de menores siguen bloqueados por decisión jurídica. Ver [auditoría](auditoria-diseno.md) y [decisiones por resolver](decisiones-pendientes.md).
 
 ## Alcance por etapa
 
@@ -23,6 +23,8 @@ Estado de implementación actual: frontend local, sin persistencia. Las tablas s
 - Esquema `private` sugerido para claves, roles internos y operaciones privilegiadas. No es un mecanismo suficiente por sí solo: verificar grants, exposición API y funciones.
 
 ## Identidad y preferencias
+
+La propuesta histórica asumía que la identidad nacía en Supabase Auth y que el UUID estable de `auth.users.id` relacionaría los datos propios; el correo no sería clave primaria ni se duplicaría en el perfil sin finalidad aprobada. Supabase Auth ya no es el proveedor seleccionado: Firebase Authentication + Cloud Firestore son los destinos aprobados, todavía sin configurar ni integrar. Este modelo solo describe el diseño conceptual anterior; no hay tablas implementadas y el modelo Firestore sigue pendiente. La creación de cuentas y la persistencia continúan bloqueadas por privacidad y autorización jurídica para menores, definición técnica del acceso/recuperación y retención.
 
 | Tabla | Campos principales y restricciones | Relaciones |
 |---|---|---|
@@ -94,7 +96,7 @@ La consulta de escala y Mi progreso solo agrega resultados con metodología, ver
 |---|---|---|
 | `legal_documents` (deshabilitada) | `id uuid PK`, `document_type text`, `status text`, `created_at timestamptz` | No es necesaria para el sitio actual: los documentos pueden seguir siendo archivos estáticos hasta que se apruebe su gestión en DB. |
 | `legal_document_versions` (deshabilitada) | `id uuid PK`, `document_id uuid FK`, `version integer`, `body/reference`, `status text`, `effective_at timestamptz NULL`, `approved_by uuid NULL`; unique documento+versión | Solo considerar tras revisión jurídica y flujo aprobado de publicación. No exponer drafts. |
-| `consent_events` (privada; deshabilitada) | `id uuid PK`, `user_id uuid FK`, `document_version_id uuid FK`, `purpose text`, `decision text`, `recorded_at timestamptz`, `capture_method text`, `guardian_authority_ref NULL` | Finalidades separadas; proceso con representante legal requiere diseño/revisión jurídica. Los borradores actuales no generan consentimiento. |
+| `consent_events` (privada; deshabilitada) | `id uuid PK`, `user_id uuid FK`, `document_version_id uuid FK`, `purpose text`, `decision text`, `recorded_at timestamptz`, `capture_method text`, `guardian_authority_ref NULL` | Finalidades separadas; proceso con representante legal requiere diseño/revisión jurídica. Los borradores actuales no generan consentimiento. El esquema aún no resuelve autorización previa a la creación de `auth.users` ni cuentas pendientes; definirlo antes de implementar y no almacenar documentos/PII del representante por defecto. |
 | `audit_events` (privada) | `id uuid PK`, `actor_id FK NULL`, `action`, `entity_type`, `entity_id`, `occurred_at`, `metadata jsonb` limitada | Trazabilidad de operaciones editoriales/administrativas. Nunca guardar secretos ni texto de respuesta innecesario. |
 
 No se propone persistir correo redundante, fecha de nacimiento, identificaciones, colegio, geolocalización, datos de tutor completos o diagnósticos sin necesidad y base legal aprobadas.

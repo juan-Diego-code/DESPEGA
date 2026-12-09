@@ -13,6 +13,8 @@ DESPEGA es una plataforma independiente, gratuita en sus herramientas educativas
 - Simulacros son opcionales e independientes: por área, múltiples (2–5 áreas) y completo. No son actividades de clase.
 - Las cinco áreas son Lectura Crítica, Matemáticas, Sociales y Ciudadanas, Ciencias Naturales e Inglés. El contenido debe ser original; no reutilizar material protegido sin permiso/licencia.
 - Mi progreso reúne meta, puntajes de simulacros, áreas, evolución e historial. No convertir porcentajes de actividades a puntajes Saber 11, mezclar muestras incompatibles ni inventar cifras nacionales. Diferenciar resultado de práctica, estimación DESPEGA y resultado oficial ICFES.
+- **Publicación y servicios elegidos:** publicar el frontend React + TypeScript en Vercel está aprobado, aún no desplegado; SEO, sitemap e indexación se harán después. Firebase Authentication es el proveedor futuro de identidad y Cloud Firestore la persistencia remota futura de perfiles/progreso multidispositivo. No están configurados ni conectados. Vercel no reemplaza Auth ni base de datos.
+- **Acceso aprobado:** público/invitado sin cuenta; registro solo con `name`, `username`, `password`; acceso `username` + `password`; sin email, teléfono, fecha de nacimiento ni login social. El código de recuperación se contempla después del registro, pero su diseño operativo es pendiente.
 
 ## Tecnologías y comandos
 
@@ -36,10 +38,12 @@ No instalar paquetes por defecto. Revisar cuotas oficiales y riesgo de cargos an
 - `src/data/`: datos de demostración y estado/lógica local.
 - `src/styles.css`: estilos, tokens y temas.
 - `tests/`: pruebas de navegación, datos, aprendizaje y progreso.
-- `docs/`: arquitectura, UI/UX, roadmap, decisiones y diseño de datos Supabase (`docs/database/`).
+- `docs/`: arquitectura, UI/UX, roadmap, decisiones y materiales históricos de diseño/auditoría Supabase (`docs/database/`).
 - `research/fuentes-icfes.md`: fuentes académicas y criterios editoriales.
 
-La arquitectura y el modelo de datos documentados son propuestas; no representan tablas ni servicios desplegados. El proyecto remoto Supabase tuvo una inspección inicial, parcial y de solo lectura, documentada en [`database/auditoria-supabase.md`](database/auditoria-supabase.md); no se completó un inventario. No hay integración del frontend con Supabase.
+El proyecto remoto Supabase tuvo una inspección inicial, parcial y de solo lectura, documentada en [`database/auditoria-supabase.md`](database/auditoria-supabase.md); no se completó un inventario. Supabase ya no es el proveedor seleccionado y el proyecto remoto se conserva intacto. Los artefactos de `docs/database/` son históricos de Supabase/PostgreSQL. Firebase Auth y Firestore son los destinos aprobados pero no hay integración, configuración, esquema Firestore ni persistencia activa.
+
+La arquitectura está en [`arquitectura-propuesta.md`](arquitectura-propuesta.md). Firebase Auth no acepta username/password directamente; se requiere elegir un backend confiable para verificar credenciales y emitir custom tokens. El código de recuperación debe diseñarse para mostrarse una sola vez y protegerse como secreto; no hay flujo implementado. No hay registros públicos ni persistencia real. Privacidad/autorización jurídica para menores, alternativa de acceso apropiada, reglas de seguridad, sesiones, costos, retención y eliminación siguen siendo bloqueos.
 
 ## Estado real del frontend
 
@@ -56,7 +60,7 @@ Pendiente o provisional:
 - El resto del currículo, diagnóstico funcional y simulacros son pendientes/provisionales; Perfil y otras rutas auxiliares no equivalen a funciones completas.
 - Mi progreso no tiene intentos de simulacro, promedio estudiantil, estimación válida, comparación nacional ni historial/evolución. No calcula puntaje Saber 11.
 - Persistencia actual solo en memoria de sesión para aprendizaje; no prometer guardado permanente.
-- No hay autenticación, backend, conexión Supabase, PostgreSQL integrado, almacenamiento remoto, despliegue ni administración.
+- No hay autenticación, backend, conexión Firebase, Firestore, almacenamiento remoto, despliegue ni administración.
 - En el piloto las claves de respuesta están en el cliente; esto es demostración y no cumple protección de respuestas para un servicio evaluativo real.
 
 ## Verificación local reciente y estado Git
@@ -69,7 +73,7 @@ No declares completo el MVP por la existencia de pantallas o rutas provisionales
 
 ## Estado de backend y decisiones abiertas
 
-El proyecto Supabase tuvo una inspección inicial, parcial y de solo lectura, documentada en [`database/auditoria-supabase.md`](database/auditoria-supabase.md); falta completar el inventario y no está conectado ni configurado en este repo. Antes de backend, cuentas o historial persistente se deben resolver privacidad y autorización para menores, autenticación/recuperación sin costo, retención y eliminación, cuotas gratuitas, backups/recuperación y disponibilidad aceptable. La propuesta vigente de esquema/RLS vive en [`database/modelo-relacional.md`](database/modelo-relacional.md). Vercel es destino final indicado, pero Hobby es personal/no comercial; resolver compatibilidad de uso y costo antes de publicar.
+El proyecto Supabase tuvo una inspección inicial, parcial y de solo lectura; su inventario incompleto está en [`database/auditoria-supabase.md`](database/auditoria-supabase.md). Firebase Authentication + Cloud Firestore son las elecciones de destino, aún sin configurar. Antes de backend, cuentas o historial persistente se deben resolver privacidad/autorización para menores, backend y verificación segura de username/password, recuperación, reglas Firestore, costo, backups, retención y eliminación. `database/modelo-relacional.md` es histórico, no modelo vigente de Firebase. La publicación en Vercel está aprobada pero no desplegada; resolver elegibilidad/costo del plan y dominio antes de hacerlo.
 
 También siguen pendientes: blueprint vigente y distribución/tiempos del simulacro completo; metodología de estimación y agregación entre modalidades; referencias nacionales comparables (fuente, año, población y escala); reglas de reintentos, completitud y efecto de cambios de contenido en desbloqueos; tratamiento de intentos sin cuenta. Sin aprobación/fuente válida, presentar estados “no disponible” en vez de cifras.
 
@@ -79,8 +83,8 @@ Consulta el registro completo y bloqueos en [`decisiones-pendientes.md`](decisio
 
 1. Leer primero [`../AGENTS.md`](../AGENTS.md), [`../README.md`](../README.md) y este documento.
 2. Revisar `git status --short` y el diff de archivos que se vayan a tocar; conservar cambios existentes y no hacer reset/commit/push sin petición.
-3. Leer [`database/README.md`](database/README.md) y luego los documentos específicos que correspondan. El modelo relacional vigente está en `database/modelo-relacional.md`; el modelo anterior es histórico y no se debe usar para preparar SQL.
-4. No rehacer dashboard, piloto de Matemáticas ni Mi progreso. No conectar backend ni persistir datos de estudiantes hasta aprobación de diseño, privacidad y operación.
+3. Leer [`database/README.md`](database/README.md) y luego los documentos específicos que correspondan. `database/modelo-relacional.md` es el modelo histórico de Supabase/PostgreSQL; no es vigente ni debe usarse para preparar implementación. El modelo Firestore sigue pendiente.
+4. No rehacer dashboard, piloto de Matemáticas ni Mi progreso. No conectar Firebase ni persistir datos reales de estudiantes hasta aprobar el diseño de custom auth/Firestore y resolver privacidad, menores, costos y operación.
 5. Antes de otra etapa, revisar [`decisiones-pendientes.md`](decisiones-pendientes.md) y [`roadmap-desarrollo.md`](roadmap-desarrollo.md); no convertir propuestas documentales en decisiones aprobadas.
 
 Mantén cambios pequeños, lee solo archivos necesarios, reutiliza las fuentes canónicas y evita repetir investigación ya documentada. Las skills y herramientas pertenecen a cada cuenta/sesión: verifica el catálogo disponible y lee el `SKILL.md` pertinente antes de usarlas; no afirmes que están instaladas por aparecer en documentación. Playwright puede ayudar a revisar navegación responsive; Supabase solo será pertinente al autorizar una integración; Strix requiere auditoría autorizada de activos propios. No instales dependencias ni conectes servicios para la tarea de navegación.

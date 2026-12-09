@@ -1,5 +1,8 @@
 # Plan propuesto de implementación
 
+
+**Archivo histórico de la propuesta Supabase/PostgreSQL.** Firebase Authentication + Cloud Firestore son ahora los destinos aprobados, aún sin configurar. Este documento se conserva como antecedente y no autoriza ni describe implementación vigente; no seguir sus pasos de migración en Supabase.
+
 Plan sujeto a revisión y aprobación. El proyecto Supabase remoto existente tuvo una inspección inicial de solo lectura, resumida en [`auditoria-supabase.md`](auditoria-supabase.md); todavía falta completar su inventario y reconciliarlo con el modelo. El desarrollo continúa localmente; Vercel es destino del despliegue final, no un servicio configurado. No configurar Auth ni desplegar persistencia hasta completar las aprobaciones indicadas.
 
 ## Fases y puertas de aprobación

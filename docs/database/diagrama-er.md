@@ -1,5 +1,8 @@
 # Diagrama entidad-relación propuesto
 
+
+**Archivo histórico de la propuesta Supabase/PostgreSQL.** Firebase Authentication + Cloud Firestore son ahora los destinos aprobados, aún sin configurar. Este documento se conserva como antecedente y no autoriza ni describe implementación vigente; no seguir sus pasos de migración en Supabase.
+
 Vista simplificada: muestra relaciones principales, no sustituye columnas, constraints y reglas del [modelo relacional](modelo-relacional.md). El esquema `private` y los permisos se explican en [RLS](politicas-rls.md).
 
 ```mermaid

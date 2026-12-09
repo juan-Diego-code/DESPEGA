@@ -9,8 +9,8 @@ Esta carpeta organiza el inventario previsto de datos personales y borradores in
 - **Proyecto:** DESPEGA, plataforma educativa gratuita de preparación para Saber 11, prevista para Colombia.
 - **Creador y desarrollador:** Juan Diego Cortés Albarracin. Función informada: desarrollo y mantenimiento técnico.
 - **Responsable del tratamiento:** `[PENDIENTE DE DEFINICIÓN Y VALIDACIÓN JURÍDICA]`. La identificación del desarrollador no significa que sea responsable legal. El desarrollador es menor de edad; la persona natural o jurídica que asumiría esa responsabilidad debe definirse con su representante legal y asesoría jurídica.
-- **Estado técnico:** solo existe frontend de demostración. No hay autenticación, backend, Supabase, base de datos ni recopilación real de los datos de estudiantes descritos en estos documentos.
-- **Inicio de sesión previsto:** Google; todavía no implementado. Las categorías exactas que entregaría el proveedor y sus condiciones deben validarse antes de habilitarlo.
+- **Estado técnico:** solo existe frontend de demostración. No hay autenticación, backend, Firebase, base de datos ni recopilación real de los datos de estudiantes descritos. Supabase es solo antecedente histórico.
+- **Inicio de sesión previsto:** Firebase Authentication y Cloud Firestore son destinos aprobados, no configurados. El producto aprobó `name`, `username`, `password` para alta y username/password para acceso; no email, teléfono, fecha de nacimiento ni métodos sociales. Custom auth requiere backend aún por elegir; el código de recuperación posterior al alta es requisito, no implementación. No hay registro público ni autorización jurídica para datos reales; los borradores siguen sin aprobar.
 
 ## Estado de los documentos
 

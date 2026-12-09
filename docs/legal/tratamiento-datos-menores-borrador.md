@@ -25,7 +25,7 @@ Las viñetas anteriores son buenas prácticas de diseño, no sustituyen requisit
 3. No fijar una edad mínima de registro en este borrador. Cualquier regla de edad debe tener justificación, análisis jurídico y una alternativa compatible con el objetivo educativo.
 4. No pedir identificación del menor ni de sus padres como mecanismo por defecto. Si se considera alguna verificación documental, demostrar necesidad, minimizar los datos y obtener aprobación jurídica previa.
 5. Definir canal, respuesta a titulares y representantes, retención de evidencia de autorización, corrección, revocatoria/supresión e incidentes.
-6. Revisar los datos que entregue Google u otro proveedor y los destinatarios/ubicaciones de cualquier tratamiento.
+6. Revisar los datos tratados por Firebase Authentication/Firestore, Vercel y el backend futuro, así como destinatarios y ubicaciones; no hay métodos sociales aprobados.
 
 ## No afirmar
 

@@ -1,6 +1,6 @@
-# Decisiones pendientes del diseño de datos
+# Decisiones pendientes históricas — Supabase/PostgreSQL
 
-Las propuestas de este archivo requieren aprobación. El [modelo relacional vigente](modelo-relacional.md) es la fuente de la propuesta; estos pendientes se separan por naturaleza para no confundir decisiones técnicas con decisiones de producto o jurídicas.
+Este archivo conserva pendientes de la arquitectura anterior. Supabase/PostgreSQL ya no es el destino seleccionado; no ejecutar estas acciones en el proyecto remoto. Firebase Authentication + Cloud Firestore están aprobados como objetivo, pero su diseño, seguridad y operación tienen pendientes propios que deben documentarse en las fuentes generales del proyecto. Las propuestas que siguen son de archivo y no autorizan cambios remotos.
 
 ## Técnicas y de operación
 
@@ -31,16 +31,16 @@ Las propuestas de este archivo requieren aprobación. El [modelo relacional vige
 | Tema | Recomendación | Bloqueo |
 |---|---|---|
 | Responsable y menores | Definir responsable del tratamiento, representante y proceso apropiado con asesoría jurídica colombiana; minimizar datos y documentar finalidades. | Documentos legales actuales son borradores; no habilitar cuentas ni persistencia identificable. |
-| Auth y recuperación | Confirmar proveedor/flujo gratuito, recuperación y edad/consentimiento; no habilitar Google OAuth ni Auth desde este diseño. | Registro y almacenamiento remoto de metas/historial siguen bloqueados. |
+| Auth y recuperación (pendiente histórico) | Esta fila refleja el diseño Supabase anterior y fue reemplazada. La decisión vigente de producto es Firebase Authentication, username/password mediante custom auth y código de recuperación posterior al alta. | No usar esta fila como autorización o guía de implementación. Consultar `docs/arquitectura-propuesta.md` y `docs/decisiones-pendientes.md`; las cuentas y persistencia siguen bloqueadas por pendientes técnicos, jurídicos y de privacidad. |
 | Consentimientos | Crear registros solo con documentos aprobados, finalidades separadas y mecanismo válido para representante cuando corresponda; no guardar aceptación de borradores. | `consent_events` permanece deshabilitada/no MVP. |
 | Retención, acceso y borrado | Definir plazos, derechos de acceso/corrección/exportación/eliminación, retención de respuestas y logs, y procedimiento de incidentes. | No fijar cascadas o almacenamiento indefinido sin esa política. |
 
 ## Orden de resolución
 
-1. Aprobar el alcance del [modelo relacional](modelo-relacional.md) y la jerarquía curricular.
+1. Conservar este modelo relacional como archivo histórico; diseñar y aprobar por separado el modelo Firestore y las reglas de seguridad.
 2. Acordar las decisiones de producto sobre versionado, intentos, simulacros y datos que se requieren para el MVP.
 3. Resolver responsable, menores, finalidades, consentimiento y ciclo de vida de datos con revisión jurídica.
 4. Confirmar operación $0, hosting Vercel permitido, Auth/recuperación y backups.
-5. Completar la inspección de solo lectura pendiente y reconciliar schemas, Data API, grants, Auth, backups y objetos con el modelo.
-6. Obtener aprobación para probar la estrategia C en un entorno local desechable; esta aprobación no autoriza escrituras remotas.
-7. Solo tras pasar las pruebas locales, resolver los bloqueos de privacidad/operación y recibir autorización expresa, preparar una migración remota revisable. La auditoría y la recomendación no autorizan cambios remotos ni creación de tablas.
+5. No modificar Supabase remoto; conservar su auditoría parcial como antecedente. Solo realizar nuevas lecturas remotas si se solicitan expresamente.
+6. No aplicar la estrategia RLS histórica a Firebase: diseñar pruebas con Firebase Emulator Suite para Security Rules y el backend seleccionado.
+7. No crear ni modificar recursos remotos de Supabase. La elección de Firebase tampoco autoriza configurar servicios, habilitar altas ni tratar datos reales.

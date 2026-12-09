@@ -1,6 +1,9 @@
 # Diccionario de datos resumido
 
-Complementa el [modelo relacional vigente](modelo-relacional.md). Tipos y constraints propuestos allí son orientativos hasta migración revisada. Estimaciones, referencias nacionales y consentimientos no son requisitos del esquema inicial mientras sigan pendientes.
+
+**Archivo histórico de la propuesta Supabase/PostgreSQL.** Firebase Authentication + Cloud Firestore son ahora los destinos aprobados, aún sin configurar. Este documento se conserva como antecedente y no autoriza ni describe implementación vigente; no seguir sus pasos de migración en Supabase.
+
+Complementaba el [modelo relacional histórico de Supabase/PostgreSQL](modelo-relacional.md). Sus tipos y constraints son antecedentes de aquella propuesta, no una guía de implementación vigente. El modelo de Firestore está pendiente; estimaciones, referencias nacionales y consentimientos siguen fuera del esquema hasta resolver sus decisiones.
 
 ## Convenciones comunes
 
